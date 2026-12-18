@@ -11,7 +11,10 @@
         "noUnusedParameters": true,
         "noEmit": true,
         "types": ["google.maps"],
+        "jsx": "react",
+        "jsxFactory": "wp.element.createElement",
+        "jsxFragmentFactory": "wp.element.Fragment",
         "lib": ["ES2020", "DOM", "DOM.Iterable"]
     },
-    "include": ["assets/scripts/**/*.ts"]
+    "include": ["assets/scripts/**/*.ts", "assets/scripts/**/*.tsx"]
 }

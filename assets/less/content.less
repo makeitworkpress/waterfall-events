@@ -2,22 +2,71 @@
 
 /**
  * General Elements
+ *
+ * Single event components use the card style (a box with a background) or the plain style (no box). The style is set in the
+ * customizer, or per block and Elementor widget.
  */
 .wfe-card {
     background: @background;
-    border: @border;
+    border: 1px solid @border;
     margin-bottom: @grid-space;
     padding: @grid-space;
+}
+
+.wfe-plain {
+    margin-bottom: @grid-space;
 }
 
 /**
  * Singulars
  */
 .wfe-single-info {
+    > h2 {
+        margin-top: 0;
+    }
     h3 {
         color: @meta;
         font-size: 1em;
         letter-spacing: 1px;
         text-transform: uppercase;
     }
+}
+
+/**
+ * Archives, displaying a map or calendar (see templates/archive/display.php)
+ */
+.wfe-archive-display {
+    margin-bottom: @grid-space;
+    .wfe-map, .wfe-calendar {
+        width: 100%;
+    }
+}
+
+/**
+ * Blocks and Elementor widgets
+ */
+.wfe-block {
+    > .wfe-card:last-child, > .wfe-plain:last-child, > .wfe-summary:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.wfe-block-preview {
+    // Links in server side rendered previews should not navigate away from the editor
+    a {
+        pointer-events: none;
+    }
+    .wfe-map-filters, .wfe-calendar {
+        pointer-events: auto;
+    }
+}
+
+.wfe-elementor-placeholder {
+    background: @background;
+    border: 1px dashed @border;
+    color: @meta;
+    font-size: 0.875rem;
+    margin: 0;
+    padding: @grid-space * 0.5;
+    text-align: center;
 }

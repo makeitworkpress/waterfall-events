@@ -1,0 +1,230 @@
+<?php
+/**
+ * Registers Gutenberg blocks for the Waterfall Events components.
+ *
+ * This follows the approach of WP Components: every component with a non-empty static $block property is registered as a dynamic
+ * (server side rendered) block, named wfe/{component}. The attributes are derived from the get_atts() schema of the component.
+ * The editor interface is the compiled assets/scripts/blocks/{component}/edit.tsx (assets/js/blocks/wfe-{component}-edit.min.js),
+ * which registers the block on the client and renders a preview using ServerSideRender.
+ */
+namespace Waterfall_Events\Views;
+
+defined( 'ABSPATH' ) or die( 'Go eat veggies!' );
+
+class Blocks {
+
+    /**
+     * The block category
+     */
+    const CATEGORY = 'waterfall-events';
+
+    /**
+     * The components that are registered as a block
+     */
+    const COMPONENTS = [
+        'add-to-calendar' => 'Waterfall_Events\Views\Components\Add_To_Calendar',
+        'calendar'      => 'Waterfall_Events\Views\Components\Calendar',
+        'dates'         => 'Waterfall_Events\Views\Components\Dates',
+        'details'       => 'Waterfall_Events\Views\Components\Details',
+        'events'        => 'Waterfall_Events\Views\Components\Events',
+        'locations'     => 'Waterfall_Events\Views\Components\Locations',
+        'map'           => 'Waterfall_Events\Views\Components\Map',
+        'organizers'    => 'Waterfall_Events\Views\Components\Organizers',
+        'price'         => 'Waterfall_Events\Views\Components\Price',
+        'summary'       => 'Waterfall_Events\Views\Components\Summary'
+    ];
+
+    /**
+     * Initialize the Blocks registration.
+     */
+    public function __construct() {
+
+        if( ! function_exists('register_block_type') ) {
+            return;
+        }
+
+        add_action( 'init', [$this, 'register_blocks'] );
+        add_filter( 'block_categories_all', [$this, 'register_category'] );
+        add_action( 'enqueue_block_assets', [$this, 'enqueue_preview_assets'] );
+
+    }
+
+    /**
+     * Adds the category for our blocks
+     *
+     * @param array $categories The existing block categories
+     * @return array The block categories
+     */
+    public function register_category( $categories ) {
+
+        $categories = is_array($categories) ? $categories : [];
+
+        if( ! in_array(self::CATEGORY, array_column($categories, 'slug'), true) ) {
+            $categories[] = [
+                'slug'  => self::CATEGORY,
+                'title' => __('Waterfall Events', 'wfe'),
+                'icon'  => null
+            ];
+        }
+
+        return $categories;
+
+    }
+
+    /**
+     * Registers the editor data, styles and all blocks
+     */
+    public function register_blocks() {
+
+        // Shared data for the editor scripts, such as the available options for select controls
+        wp_register_script( 'wfe-blocks-data', false, [], WFE_VERSION, true );
+
+        // The front-end styles of the components, so the previews in the editor resemble the front-end
+        $style = 'assets/css/waterfall-events.min.css';
+
+        if( file_exists(WFE_PATH . $style) ) {
+            wp_register_style( 'wfe-block-editor', WFE_URI . $style, [], (string) filemtime(WFE_PATH . $style) );
+        }
+
+        add_action( 'enqueue_block_editor_assets', [$this, 'localize_editor_data'] );
+
+        foreach( self::COMPONENTS as $name => $class ) {
+            $this->register_block( $name, $class );
+        }
+
+    }
+
+    /**
+     * Registers a block for a component
+     *
+     * @param string $name  The name of the component
+     * @param string $class The class of the component
+     */
+    private function register_block( $name, $class ) {
+
+        if( ! class_exists($class) || empty($class::$block) ) {
+            return;
+        }
+
+        $settings = $class::$block;
+        $script   = 'assets/js/blocks/wfe-' . $name . '-edit.min.js';
+
+        if( file_exists(WFE_PATH . $script) ) {
+            wp_register_script(
+                'wfe-' . $name . '-edit',
+                WFE_URI . $script,
+                ['wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-core-data', 'wp-data', 'wp-html-entities', 'wp-i18n', 'wp-server-side-render', 'wfe-blocks-data'],
+                (string) filemtime(WFE_PATH . $script),
+                true
+            );
+            wp_set_script_translations( 'wfe-' . $name . '-edit', 'wfe', WFE_PATH . 'languages' );
+            $settings['editor_script'] = 'wfe-' . $name . '-edit';
+        }
+
+        if( wp_style_is('wfe-block-editor', 'registered') ) {
+            $settings['editor_style'] = 'wfe-block-editor';
+        }
+
+        $settings['api_version']        = 3;
+        $settings['category']           = self::CATEGORY;
+        $settings['title']              = __( $settings['title'], 'wfe' );
+        $settings['description']        = __( $settings['description'], 'wfe' );
+        $settings['attributes']         = $class::get_block_attributes();
+        $settings['supports']           = ['html' => false, 'align' => ['wide', 'full'], 'spacing' => ['margin' => true, 'padding' => true]];
+        $settings['render_callback']    = function( $attributes ) use ( $name, $class ) {
+            return $this->render_block( $name, $class, is_array($attributes) ? $attributes : [] );
+        };
+
+        register_block_type( 'wfe/' . $name, apply_filters('wfe_block_settings', $settings, $name) );
+
+    }
+
+    /**
+     * Renders a block. Block attributes are untrusted input, as contributors can edit them, and are sanitized by the component.
+     *
+     * @param string $name          The name of the component
+     * @param string $class         The class of the component
+     * @param array  $attributes    The block attributes
+     *
+     * @return string The rendered block
+     */
+    private function render_block( $name, $class, $attributes ) {
+
+        $output = $class::render_attributes( $attributes );
+
+        if( ! trim($output) ) {
+            return '';
+        }
+
+        return '<div ' . get_block_wrapper_attributes( ['class' => 'wfe-block wfe-block-' . $name] ) . '>' . $output . '</div>';
+
+    }
+
+    /**
+     * Loads the scripts for the map and calendar previews within the (iframed) block editor.
+     *
+     * The enqueue_block_assets hook also fires on the front-end, where the components enqueue their scripts themselves.
+     */
+    public function enqueue_preview_assets() {
+
+        if( ! is_admin() ) {
+            return;
+        }
+
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+
+        if( $screen && method_exists($screen, 'is_block_editor') && ! $screen->is_block_editor() ) {
+            return;
+        }
+
+        foreach( ['wfe-fullcalendar-css' => 'style', 'wfe-fullcalendar' => 'script', 'wfe-fullcalendar-locales' => 'script', 'wfe-markercluster' => 'script', 'google-maps-js' => 'script', 'wfe-scripts' => 'script'] as $handle => $type ) {
+
+            if( $type === 'style' && wp_style_is($handle, 'registered') ) {
+                wp_enqueue_style( $handle );
+            }
+
+            if( $type === 'script' && wp_script_is($handle, 'registered') ) {
+                wp_enqueue_script( $handle );
+            }
+
+        }
+
+    }
+
+    /**
+     * Adds the data used by the block editor interfaces, such as the options for select controls
+     */
+    public function localize_editor_data() {
+
+        $data = [
+            'columns'       => self::to_options( function_exists('wf_get_column_options') ? wf_get_column_options() : [] ),
+            'gaps'          => self::to_options( function_exists('wf_get_grid_gaps') ? wf_get_grid_gaps() : [] ),
+            'imageSizes'    => self::to_options( function_exists('wf_get_image_sizes') ? wf_get_image_sizes() : [] ),
+            'network'       => wfe_network_source_enabled(),
+            'periods'       => self::to_options( wfe_get_period_options() ),
+            'sorts'         => self::to_options( wfe_get_sort_options() )
+        ];
+
+        wp_add_inline_script( 'wfe-blocks-data', 'window.wfeBlocks = ' . wfe_json( $data ) . ';', 'before' );
+
+    }
+
+    /**
+     * Converts key => label arrays to the format used by select controls
+     *
+     * @param array $options The options as key => label
+     * @return array The options as [['value' => key, 'label' => label]]
+     */
+    private static function to_options( $options ) {
+
+        $formatted = [];
+
+        foreach( (array) $options as $value => $label ) {
+            $formatted[] = ['value' => (string) $value, 'label' => wp_strip_all_tags( (string) $label )];
+        }
+
+        return $formatted;
+
+    }
+
+}

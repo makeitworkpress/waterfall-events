@@ -16,3 +16,42 @@
         }
     }
 }
+// Status, recurrence and timezone
+.wfe-status {
+    background: @flat-red;
+    border-radius: 3px;
+    color: #fff;
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    line-height: 1.6;
+    padding: 0 0.5em;
+    text-transform: uppercase;
+}
+
+.wfe-dates {
+    .wfe-dates-status {
+        display: block;
+        margin-bottom: @grid-space*0.25;
+    }
+    .wfe-dates-recurrence {
+        color: @meta;
+    }
+    .wfe-dates-timezone {
+        color: @meta;
+        font-size: 0.85em;
+        margin-left: 0.25em;
+        text-decoration: none;
+    }
+}
+
+// Cancelled events keep their dates visible, but crossed out
+.wfe-dates-status-cancelled .wfe-dates-date {
+    text-decoration: line-through;
+}
+
+.wfe-dates-status-postponed .wfe-status, .wfe-dates-status-rescheduled .wfe-status {
+    background: @flat-yellow;
+    color: @dark-blue;
+}

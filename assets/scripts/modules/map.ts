@@ -1,4 +1,4 @@
-import { getGlobalConfig } from '../utils';
+import { claimElements, escapeHtml, readConfig, safeUrl } from '../utils';
 import type { MapConfig, MapMarker, MarkerFilter, MarkerInfoWindow } from '../types';
 
 /**
@@ -12,24 +12,24 @@ export const map = {
     markers: {} as Record<string, google.maps.Marker[]>,
 
     /**
-     * Boots a map for every `.wfe-map` element that has a matching configuration.
+     * Boots a map for every `.wfe-map` element within the scope that has a configuration.
+     *
+     * @param scope The element or document to search in.
      */
-    initialize(): void {
+    initialize(scope: ParentNode = document): void {
         if (typeof google === 'undefined' || typeof google.maps === 'undefined') {
             return;
         }
 
-        document.querySelectorAll<HTMLElement>('.wfe-map').forEach((el) => {
-            const config = getGlobalConfig<MapConfig>(`wfeMap${el.id}`);
+        claimElements('.wfe-map', scope).forEach((el) => {
+            const config = readConfig<MapConfig>(el, `wfeMap${el.id}`);
 
-            if (!config) {
+            if (!config || !Array.isArray(config.markers)) {
                 return;
             }
 
-            // Unique map configurations, moving the config inside the object
             this.config[el.id] = config;
 
-            // Set-up main functionalities
             if (!this.createMap(el)) {
                 return;
             }
@@ -70,7 +70,7 @@ export const map = {
 
         this.maps[el.id] = new google.maps.Map(canvas, {
             center: config.center,
-            styles: config.styles,
+            styles: Array.isArray(config.styles) ? config.styles : [],
             zoom: config.zoom,
         });
 
@@ -85,6 +85,8 @@ export const map = {
      * @param fitBoundaries Whether to fit the map to the markers.
      */
     addMarkers(el: HTMLElement, markers: MapMarker[], fitBoundaries = false): void {
+        this.markers[el.id] = [];
+
         if (markers.length < 1) {
             return;
         }
@@ -93,14 +95,12 @@ export const map = {
         const instance = this.maps[el.id];
         const mapBounds = new google.maps.LatLngBounds();
 
-        this.markers[el.id] = [];
-
         // Add the markers
         markers.forEach((marker) => {
             const markerPosition = new google.maps.LatLng(marker.lat, marker.lng);
             const mapsMarker = new google.maps.Marker({
                 animation: google.maps.Animation.DROP,
-                icon: marker.icon,
+                icon: marker.icon || undefined,
                 map: instance,
                 position: markerPosition,
             });
@@ -123,6 +123,7 @@ export const map = {
 
         // If the markercluster script exists, we cluster our markers
         if (typeof MarkerClusterer !== 'undefined' && config.cluster) {
+            this.clusters[el.id]?.clearMarkers();
             this.clusters[el.id] = new MarkerClusterer(instance, this.markers[el.id], {
                 gridSize: config.clusterGridSize ? Number(config.clusterGridSize) : 60,
                 imagePath: config.clusterIconPath
@@ -216,40 +217,70 @@ export const map = {
     },
 
     /**
-     * Retrieves and formats the info window content for a marker.
+     * Retrieves and formats the info window content for a marker. All values are escaped, as they
+     * originate from event data.
      *
      * @param marker The marker configuration object.
      */
     getInfoWindowContent(marker: MapMarker): string {
-        const infoWindow: MarkerInfoWindow = marker.infoWindow;
+        const info: MarkerInfoWindow = marker.infoWindow;
+        const title = escapeHtml(info.title);
+        const eventLink = safeUrl(info.eventLink);
+        const buttonLink = safeUrl(info.buttonLink);
+        const categories = Array.isArray(info.categories) ? info.categories : [];
+        const tags = Array.isArray(info.tags) ? info.tags : [];
+        const dates = Array.isArray(info.dates) ? info.dates.filter((date) => date.startDate) : [];
+        const address = [info.street, info.number, info.postalCode, info.city]
+            .filter(Boolean)
+            .map(escapeHtml)
+            .join(' ');
 
-        return `<div class="wfe-map-info-window">
-            <h3><a href="${infoWindow.eventLink}" title="${infoWindow.title}">${infoWindow.title}</a></h3>
-            ${infoWindow.categories.length > 0 ? '<div class="wfe-map-info-window-meta"><i class="fas fa-certificate"></i>' + infoWindow.categories.join(', ') + '</div>' : ''}
-            ${infoWindow.tags.length > 0 ? '<div class="wfe-map-info-window-meta"><i class="fas fa-tags"></i>' + infoWindow.tags.join(', ') + '</div>' : ''}
-            ${infoWindow.description ? '<p class="wfe-map-info-window-description">' + infoWindow.description + '</p>' : ''}
-            <ul class="wfe-map-info-window-dates">
-                ${infoWindow.dates
-                    .filter((date) => date.startDate)
-                    .map(
-                        (date) => `<li>
-                        <i class="far fa-calendar"></i>
-                        ${date.title ? '<b>' + date.title + ':</b>' : ''}
-                        ${date.startDate}
-                        ${date.startTime}
-                        ${date.endDate || date.endTime ? ' - ' : ''}
-                        ${date.endDate}
-                        ${date.endTime}
-                    </li>`,
-                    )
-                    .join('')}
-            </ul>
-            <div class="wfe-map-info-window-locality">
-                <i class="fas fa-map-marker"></i>
-                ${infoWindow.locationName ? '<b>' + infoWindow.locationName + '</b>' : ''}
-                ${infoWindow.street} ${infoWindow.number} ${infoWindow.city} ${infoWindow.country ? '<span>' + infoWindow.country + '</span>' : ''}
-            </div>
-            ${infoWindow.buttonLink ? '<a class="wfe-registration-btn primary atom-button" href="' + infoWindow.buttonLink + '" target="_blank">' + infoWindow.buttonLabel + '</a>' : ''}
-        </div>`;
+        const parts: string[] = [];
+
+        parts.push(eventLink ? `<h3><a href="${eventLink}">${title}</a></h3>` : `<h3>${title}</h3>`);
+
+        if (info.status) {
+            parts.push(`<span class="wfe-status">${escapeHtml(info.status)}</span>`);
+        }
+
+        if (categories.length > 0) {
+            parts.push(`<div class="wfe-map-info-window-meta"><i class="fas fa-certificate"></i>${categories.map(escapeHtml).join(', ')}</div>`);
+        }
+
+        if (tags.length > 0) {
+            parts.push(`<div class="wfe-map-info-window-meta"><i class="fas fa-tags"></i>${tags.map(escapeHtml).join(', ')}</div>`);
+        }
+
+        if (info.description) {
+            parts.push(`<p class="wfe-map-info-window-description">${escapeHtml(info.description)}</p>`);
+        }
+
+        if (dates.length > 0) {
+            const items = dates.map((date) => {
+                const start = [date.startDate, date.startTime].filter(Boolean).map(escapeHtml).join(' ');
+                const end = [date.endDate, date.endTime].filter(Boolean).map(escapeHtml).join(' ');
+                const label = date.title ? `<b>${escapeHtml(date.title)}:</b> ` : '';
+
+                return `<li><i class="far fa-calendar"></i>${label}${start}${end ? ' - ' + end : ''}</li>`;
+            });
+
+            parts.push(`<ul class="wfe-map-info-window-dates">${items.join('')}</ul>`);
+        }
+
+        if (info.locationName || address || info.country) {
+            parts.push(
+                '<div class="wfe-map-info-window-locality"><i class="fas fa-map-marker"></i>' +
+                    (info.locationName ? `<b>${escapeHtml(info.locationName)}</b> ` : '') +
+                    address +
+                    (info.country ? ` <span>${escapeHtml(info.country)}</span>` : '') +
+                    '</div>',
+            );
+        }
+
+        if (buttonLink) {
+            parts.push(`<a class="wfe-registration-btn primary atom-button" href="${buttonLink}" target="_blank" rel="noopener">${escapeHtml(info.buttonLabel)}</a>`);
+        }
+
+        return `<div class="wfe-map-info-window">${parts.join('')}</div>`;
     },
 };

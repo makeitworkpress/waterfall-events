@@ -3,7 +3,7 @@
  * during the save request.
  *
  * Without this, the block editor keeps posting an empty sync target after the first save,
- * which makes Controllers\Events::sync_save_events() create a brand new event on the
+ * which makes Controllers\Events::save_event() create a brand new event on the
  * target site on every single save.
  */
 
