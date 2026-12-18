@@ -1,32 +1,29 @@
-import { getGlobalConfig } from '../utils';
+import { claimElements, readConfig } from '../utils';
 import type { CalendarConfig } from '../types';
 
 /**
- * Renders a FullCalendar instance for every calendar element on the page.
+ * Renders a FullCalendar instance for every calendar element.
  */
 export const calendar = {
     calendars: {} as Record<string, InstanceType<typeof FullCalendar.Calendar>>,
-    config: {} as Record<string, CalendarConfig>,
 
     /**
-     * Boots a calendar for every `.wfe-calendar` element that has a matching configuration.
+     * Boots a calendar for every `.wfe-calendar` element within the scope that has a configuration.
+     *
+     * @param scope The element or document to search in.
      */
-    initialize(): void {
+    initialize(scope: ParentNode = document): void {
         if (typeof FullCalendar === 'undefined') {
             return;
         }
 
-        document.querySelectorAll<HTMLElement>('.wfe-calendar').forEach((el) => {
-            const config = getGlobalConfig<CalendarConfig>(`wfeCalendar${el.id}`);
+        claimElements('.wfe-calendar', scope).forEach((el) => {
+            const config = readConfig<CalendarConfig>(el, `wfeCalendar${el.id}`);
 
             if (!config) {
                 return;
             }
 
-            // Unique calendar configurations, moving the config inside the object
-            this.config[el.id] = config;
-
-            // Set-up main functionalities
             this.calendars[el.id] = this.createCalendar(el, config);
         });
     },
@@ -38,15 +35,19 @@ export const calendar = {
      * @param config The configuration belonging to the calendar element.
      */
     createCalendar(el: HTMLElement, config: CalendarConfig): InstanceType<typeof FullCalendar.Calendar> {
+        // Calendars in the Elementor or block editor are re-rendered, so remove the old instance
+        this.calendars[el.id]?.destroy();
+
         const instance = new FullCalendar.Calendar(el, {
             headerToolbar: {
                 start: 'prev next today',
                 center: 'title',
                 end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth',
             },
-            locale: config.locale ? config.locale : 'en',
+            events: Array.isArray(config.events) ? config.events : [],
+            firstDay: typeof config.firstDay === 'number' ? config.firstDay : 1,
             initialView: config.initialView ? config.initialView : 'dayGridMonth',
-            events: config.events,
+            locale: config.locale ? config.locale : 'en',
         });
 
         instance.render();

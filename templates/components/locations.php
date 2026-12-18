@@ -1,53 +1,70 @@
 <?php
 /**
- * Template for the dates components
+ * Template for the locations component
+ *
+ * The values of each location are escaped by Views\Components\Locations.
+ *
+ * @var string $class     The class of the locations
+ * @var array  $locations The locations
+ * @var string $title     The title
+ * @var string $map       The rendered map (optional)
  */
-defined( 'ABSPATH' ) or die( 'Go eat veggies!' ); 
+defined( 'ABSPATH' ) or die( 'Go eat veggies!' );
 
 if( ! $locations ) {
     return;
 } ?>
-<div class="wfe-locations wfe-single-info wfe-card">
-    <h2><?php echo $title; ?></h2>
+<div class="wfe-locations wfe-single-info <?php echo esc_attr( isset($class) ? $class : 'wfe-card' ); ?>">
+    <?php if( $title ) { ?>
+        <h2><?php echo esc_html($title); ?></h2>
+    <?php } ?>
     <ul class="wfe-locations-list">
         <?php foreach( $locations as $location ) { ?>
             <li>
-                <?php if($location['name']) { ?>
+                <?php if( $location['name'] ) { ?>
                     <h3>
-                        <?php if($location['link']) { ?><a href="<?php echo $location['link']; ?>" title="<?php echo $location['name']; ?>"><?php } ?>
+                        <?php if( $location['link'] ) { ?><a href="<?php echo $location['link']; ?>"><?php } ?>
                             <?php echo $location['name']; ?>
-                        <?php if($location['link']) { ?></a><?php } ?>
+                        <?php if( $location['link'] ) { ?></a><?php } ?>
                     </h3>
                 <?php } ?>
                 <address class="wfe-location-address">
-                    <?php if($location['street'] || $location['city'] || $location['country']) { ?>
+                    <?php if( $location['street'] || $location['city'] || $location['country'] ) { ?>
                         <span class="wfe-location-meta">
-                            <i class="fas fa-map-marker"></i>
-                            <span class="wfe-location-address">
+                            <i class="fas fa-map-marker" aria-hidden="true"></i>
+                            <span class="wfe-location-address-lines">
                                 <?php if( $location['street'] ) { ?>
-                                    <span class="wfe-location-street"><?php echo $location['street'] . ' ' . $location['number']; ?></span>
+                                    <span class="wfe-location-street"><?php echo trim( $location['street'] . ' ' . $location['number'] ); ?></span>
                                 <?php } ?>
-                                <?php foreach(['postal_code', 'city', 'country'] as $attr ) { ?> 
+                                <?php foreach( ['postal_code', 'city', 'country'] as $attr ) { ?>
                                     <?php if( $location[$attr] ) { ?>
-                                        <span class="wfe-location-<?php echo $attr; ?>">
-                                            <?php echo $location[$attr]; ?>
-                                        </span>
+                                        <span class="wfe-location-<?php echo esc_attr($attr); ?>"><?php echo $location[$attr]; ?></span>
                                     <?php } ?>
-                                <?php } ?>  
-                            </span>                         
+                                <?php } ?>
+                            </span>
                         </span>
                     <?php } ?>
-                    <?php foreach(['email' => ['envelope', 'mailto:'], 'phone' => ['phone', 'tel:'], 'website' => ['link', '']] as $meta => $attr ) { ?>
-                        <?php if($location[$meta]) { ?>
-                            <span class="wfe-location-meta">
-                                <i class="fas fa-<?php echo $attr[0]; ?>"></i>
-                                <a href="<?php echo $attr[1] . $location[$meta]; ?>" target="_blank"><?php echo $location[$meta]; ?></a>
-                            </span>
-                        <?php } ?>
-                    <?php } ?>   
-                </address>                
+                    <?php if( $location['email'] ) { ?>
+                        <span class="wfe-location-meta">
+                            <i class="fas fa-envelope" aria-hidden="true"></i>
+                            <a href="mailto:<?php echo antispambot( html_entity_decode($location['email']) ); ?>"><?php echo antispambot( html_entity_decode($location['email']) ); ?></a>
+                        </span>
+                    <?php } ?>
+                    <?php if( $location['phone'] ) { ?>
+                        <span class="wfe-location-meta">
+                            <i class="fas fa-phone" aria-hidden="true"></i>
+                            <a href="<?php echo esc_url( 'tel:' . preg_replace('/[^0-9+]/', '', html_entity_decode($location['phone'])), ['tel'] ); ?>"><?php echo $location['phone']; ?></a>
+                        </span>
+                    <?php } ?>
+                    <?php if( $location['website'] ) { ?>
+                        <span class="wfe-location-meta">
+                            <i class="fas fa-link" aria-hidden="true"></i>
+                            <a href="<?php echo $location['website']; ?>" target="_blank" rel="noopener"><?php echo esc_html( untrailingslashit( preg_replace('/^https?:\/\/(www\.)?/i', '', html_entity_decode($location['website'])) ) ); ?></a>
+                        </span>
+                    <?php } ?>
+                </address>
             </li>
         <?php } ?>
     </ul>
-    <?php if( isset($map) ) { echo $map; } ?>
+    <?php if( ! empty($map) ) { echo $map; } ?>
 </div>

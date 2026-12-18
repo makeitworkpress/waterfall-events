@@ -30,3 +30,16 @@
     }    
 
 }
+// The status and recurrence are not dates, so they are not separated by a dash
+.wfe-summary-meta .wfe-dates {
+    .wfe-dates-status + li > .wfe-dates-date:before {
+        content: none;
+        margin: 0;
+    }
+    .wfe-dates-status, .wfe-dates-recurrence {
+        margin-right: 0.5rem;
+    }
+    .wfe-dates-recurrence i {
+        display: inline-block;
+    }
+}

@@ -42,3 +42,18 @@
     } 
   } 
 }
+/**
+ * The appear animation hides posts until ScrollReveal reveals them on page load. ScrollReveal does not run for previews that the
+ * block editor and Elementor editor render later, so events are always visible there.
+ */
+.wfe-block-wrapper,
+.elementor-editor-active {
+  .wfe-events {
+    .components-bottom-appear,
+    .components-left-appear,
+    .components-right-appear,
+    .components-top-appear {
+      visibility: visible;
+    }
+  }
+}

@@ -7,18 +7,18 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-updater.git",
-                "reference": "b2af161e71aa2f37dba39ddf1c165e710002d7b5"
+                "reference": "887ac19e1c07d33b2c5cdc89175519fe21961db7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-updater/zipball/b2af161e71aa2f37dba39ddf1c165e710002d7b5",
-                "reference": "b2af161e71aa2f37dba39ddf1c165e710002d7b5",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-updater/zipball/887ac19e1c07d33b2c5cdc89175519fe21961db7",
+                "reference": "887ac19e1c07d33b2c5cdc89175519fe21961db7",
                 "shasum": ""
             },
             "require": {
                 "php": ">=7.1"
             },
-            "time": "2026-08-12T06:41:10+00:00",
+            "time": "2026-12-16T16:10:14+00:00",
             "default-branch": true,
             "type": "library",
             "installation-source": "dist",
