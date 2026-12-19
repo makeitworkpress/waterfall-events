@@ -396,7 +396,8 @@ if( is_multisite() && class_exists('Waterfall_Events\Controllers\Events') && Wat
             ]
         ];
 
-        $cache_key  = 'sync_options_' . $site->blog_id;
+        // The options depend on the events that the current user may read, so they are cached per user
+        $cache_key  = 'sync_options_' . $site->blog_id . '_' . get_current_user_id();
         $options    = wp_cache_get( $cache_key, 'wfe' );
 
         if( ! is_array($options) ) {
@@ -417,8 +418,11 @@ if( is_multisite() && class_exists('Waterfall_Events\Controllers\Events') && Wat
                 'update_post_term_cache'    => false
             ] );
 
+            // Events that are not published are only listed if the current user can read them on that site
             foreach( $posts as $post ) {
-                $options[$post->ID] = $post->post_title;
+                if( $post->post_status === 'publish' || current_user_can('read_post', $post->ID) ) {
+                    $options[$post->ID] = $post->post_title;
+                }
             }
 
             restore_current_blog();

@@ -159,6 +159,99 @@ class Plugin {
     }
 
     /**
+     * Preserves the network settings of the plugin when a user who is not a super admin saves the theme options.
+     *
+     * These settings are only added to the options screen for super admins (see config/options.php). The options framework
+     * rebuilds the whole option from the fields that are registered for the current user, so saving the options as a site
+     * administrator would otherwise remove them.
+     *
+     * @param mixed $value     The new value of the option
+     * @param mixed $old_value The current value of the option
+     * @return mixed The new value
+     */
+    public function preserve_network_options( $value, $old_value ) {
+
+        if( ! is_multisite() || ! is_user_logged_in() || is_super_admin() || ! is_array($value) ) {
+            return $value;
+        }
+
+        $old_value = is_array($old_value) ? $old_value : [];
+
+        foreach( (array) apply_filters('wfe_network_option_keys', ['events_enable_syncing', 'events_calendar_multisite_source']) as $key ) {
+            if( array_key_exists($key, $old_value) ) {
+                $value[$key] = $old_value[$key];
+            } else {
+                unset( $value[$key] );
+            }
+        }
+
+        return $value;
+
+    }
+
+    /**
+     * Moves the rewrite rules of our taxonomies in front of the rules of the events post type.
+     *
+     * The events post type is hierarchical, so WordPress adds a catch-all rule such as events/(.+?)(?:/([0-9]+))?/?$ for (child)
+     * events. Because the post type is registered before our taxonomies, which share the events/ prefix (events/category/,
+     * events/tag/, ...), that rule would match the archives of our terms and return a 404. The taxonomy rules are therefore moved
+     * just before the first rule of the post type, keeping their own order and leaving all other rules untouched.
+     *
+     * @param array $rules The rewrite rules
+     * @return array The rewrite rules
+     */
+    public function prioritize_taxonomy_rules( $rules ) {
+
+        if( ! is_array($rules) ) {
+            return $rules;
+        }
+
+        $post_type = get_post_type_object( 'events' );
+
+        if( ! $post_type || empty($post_type->rewrite['slug']) ) {
+            return $rules;
+        }
+
+        $prefixes = [];
+
+        foreach( wfe_get_taxonomies() as $taxonomy ) {
+            $object = get_taxonomy( $taxonomy );
+            if( $object && ! empty($object->rewrite['slug']) ) {
+                $prefixes[] = trim( $object->rewrite['slug'], '/' ) . '/';
+            }
+        }
+
+        $post_type_prefix   = trim( $post_type->rewrite['slug'], '/' ) . '/';
+        $taxonomy_rules     = [];
+        $other_rules        = [];
+        $position           = null;
+
+        foreach( $rules as $regex => $query ) {
+
+            foreach( $prefixes as $prefix ) {
+                if( strpos($regex, $prefix) === 0 ) {
+                    $taxonomy_rules[$regex] = $query;
+                    continue 2;
+                }
+            }
+
+            if( $position === null && strpos($regex, $post_type_prefix) === 0 ) {
+                $position = count( $other_rules );
+            }
+
+            $other_rules[$regex] = $query;
+
+        }
+
+        if( ! $taxonomy_rules || $position === null ) {
+            return $rules;
+        }
+
+        return array_slice( $other_rules, 0, $position, true ) + $taxonomy_rules + array_slice( $other_rules, $position, null, true );
+
+    }
+
+    /**
      * Loads our configurations and modules
      */
     public function setup() {
@@ -184,8 +277,14 @@ class Plugin {
             return $rules;
         } );
 
+        // Our taxonomy rules should precede the catch-all rules of the hierarchical events post type
+        add_filter( 'rewrite_rules_array', [$this, 'prioritize_taxonomy_rules'], 20 );
+
         // Flushes our rewrite rules after activation or after an update that changed our rules
         add_action( 'wp_loaded', [$this, 'maybe_flush_rewrite_rules'] );
+
+        // Keeps the network settings, which are only editable by super admins, when other users save the options
+        add_filter( 'pre_update_option_waterfall_options', [$this, 'preserve_network_options'], 10, 2 );
 
         // Registers the scripts and styles that are only loaded when a component needs them
         add_action( 'init', [$this, 'register_assets'] );

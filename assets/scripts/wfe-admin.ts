@@ -48,13 +48,55 @@ function updateSyncFields(meta: Record<string, string>, postTitle: string): void
             const targetId = meta[property];
 
             // First add a new option to the select field, then trigger the value change
-            field.innerHTML = `<option value="${targetId}">${postTitle}</option>${field.innerHTML}`;
+            const option = document.createElement('option');
+            option.value = targetId;
+            option.textContent = postTitle;
+            field.insertBefore(option, field.firstChild);
             field.value = targetId;
 
             if (typeof jQuery !== 'undefined') {
                 jQuery(`#${property}`).val(targetId).trigger('change');
             }
         });
+}
+
+/** The prefix of the identifiers of our notices in the `core/notices` store. */
+const NOTICE_PREFIX = 'wfe-date-notice-';
+
+/** The number of date notices that are currently shown. */
+let shownNotices = 0;
+
+/**
+ * Shows the dates and times that were ignored when the event was saved, as warnings in the block editor.
+ * The notices are stored by Controllers\Events::store_date_notices() while saving the meta boxes.
+ *
+ * @param postId The ID of the event.
+ */
+function showDateNotices(postId: number): void {
+    if (!postId || !wp.apiFetch) {
+        return;
+    }
+
+    wp.apiFetch({ path: `wfe/v1/date-notices/${postId}` })
+        .then((response: { notices?: string[] }) => {
+            const notices = wp.data.dispatch('core/notices');
+
+            if (!notices) {
+                return;
+            }
+
+            for (let i = 0; i < shownNotices; i++) {
+                notices.removeNotice(NOTICE_PREFIX + i);
+            }
+
+            shownNotices = 0;
+
+            (response.notices ?? []).forEach((notice, index) => {
+                notices.createWarningNotice(notice, { id: NOTICE_PREFIX + index, isDismissible: true });
+                shownNotices++;
+            });
+        })
+        .catch((error: unknown) => console.error(error));
 }
 
 /**
@@ -72,11 +114,30 @@ function initializeSyncFieldUpdater(): void {
     }
 
     let wasSaving = false;
+    let wasSavingMetaBoxes = false;
+    let checkedInitialNotices = false;
 
     wp.data.subscribe(() => {
         // Only applies to events
         if (editor.getCurrentPostType() !== 'events') {
             return;
+        }
+
+        // Notices that were stored by an earlier save, such as one that reloaded the page
+        if (!checkedInitialNotices && editor.getCurrentPostId()) {
+            checkedInitialNotices = true;
+            showDateNotices(editor.getCurrentPostId());
+        }
+
+        // The event settings are saved in the meta boxes, after the post itself
+        const editPost = wp.data.select('core/edit-post') as { isSavingMetaBoxes?: () => boolean } | undefined;
+        const savingMetaBoxes = Boolean(editPost?.isSavingMetaBoxes?.());
+
+        if (savingMetaBoxes) {
+            wasSavingMetaBoxes = true;
+        } else if (wasSavingMetaBoxes && !editor.isSavingPost()) {
+            wasSavingMetaBoxes = false;
+            showDateNotices(editor.getCurrentPostId());
         }
 
         if (editor.isSavingPost()) {

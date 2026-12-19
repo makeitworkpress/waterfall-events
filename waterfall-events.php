@@ -3,7 +3,7 @@
 Plugin Name:  Waterfall Events
 Plugin URI:   https://makeitwork.press/wordpress-plugins/waterfall-events/
 Description:  The Waterfall Events plugin upgrades your Waterfall WordPress theme with event capabilities.
-Version:      0.1.9
+Version:      0.1.10
 Author:       Make it WorkPress
 Author URI:   https://makeitwork.press/
 License:      GPL3
@@ -106,7 +106,19 @@ register_activation_hook( __FILE__, function() {
 
 /**
  * Stops the daily extension of recurring events when the plugin is deactivated. It is scheduled again on activation.
+ * When the plugin is deactivated for the whole network, this is done for every site of the network.
  */
-register_deactivation_hook( __FILE__, function() {
-    wp_clear_scheduled_hook( 'wfe_daily' );
+register_deactivation_hook( __FILE__, function( $network_wide = false ) {
+
+    if( ! is_multisite() || ! $network_wide ) {
+        wp_clear_scheduled_hook( 'wfe_daily' );
+        return;
+    }
+
+    foreach( get_sites(['fields' => 'ids', 'number' => 0]) as $site_id ) {
+        switch_to_blog( $site_id );
+        wp_clear_scheduled_hook( 'wfe_daily' );
+        restore_current_blog();
+    }
+
 } );

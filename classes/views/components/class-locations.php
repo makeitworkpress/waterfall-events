@@ -82,8 +82,16 @@ class Locations extends Component {
         $location   = is_array($location) ? $location : [];
         $locations  = [];
 
-        // The custom location of the event, which is used instead of location terms if it has coordinates
-        if( ! empty($location['lat']) && ! empty($location['lng']) ) {
+        /**
+         * The custom location of the event, which is used instead of location terms if any of its fields is filled, as in
+         * wfe_get_event_locations(). A location without coordinates is shown, but does not get a marker on the map.
+         */
+        $custom = array_filter( array_intersect_key($location, array_flip($fields)), function( $value ) {
+            // The location field saves 0 as coordinates when no location has been picked
+            return is_scalar($value) && ! empty($value) && trim( (string) $value ) !== '';
+        } );
+
+        if( $custom ) {
 
             $locations[] = $this->format_location( $location, [
                 'icon'  => $icon ? (string) wp_get_attachment_url( (int) rtrim($icon, ',') ) : ''
@@ -136,7 +144,8 @@ class Locations extends Component {
         $markers = [];
 
         foreach( $locations as $location ) {
-            if( is_numeric($location['lat']) && is_numeric($location['lng']) ) {
+            // Locations without coordinates are listed, but are not shown on the map
+            if( is_numeric($location['lat']) && is_numeric($location['lng']) && ( (float) $location['lat'] || (float) $location['lng'] ) ) {
                 $markers[] = ['lat' => (float) $location['lat'], 'lng' => (float) $location['lng'], 'icon' => $location['icon']];
             }
         }

@@ -55,6 +55,15 @@ class Price extends Component {
             return;
         }
 
+        // A price of 0 means the event is free
+        if( is_numeric($price) && (float) $price == 0 ) {
+            $this->props = [
+                'currency'  => '',
+                'price'     => (string) apply_filters( 'wfe_free_price_label', __('Free', 'wfe'), $id )
+            ];
+            return;
+        }
+
         $this->props = [
             'currency'  => $currency ? $currency : (string) wfe_get_data('options', 'events_currency'),
             'price'     => is_numeric($price) ? number_format_i18n( (float) $price, floor((float) $price) == (float) $price ? 0 : 2 ) : (string) $price

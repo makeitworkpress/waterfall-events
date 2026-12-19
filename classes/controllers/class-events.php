@@ -31,6 +31,13 @@ class Events extends \Waterfall_Events\Base {
     const SYNC_SKIP_META = ['_edit_lock', '_edit_last', '_thumbnail_id', '_wp_old_slug', '_wp_old_date', '_encloseme', '_pingme', '_wp_trash_meta_status', '_wp_trash_meta_time', 'wfe_location_icon'];
 
     /**
+     * Meta keys of other packages that are copied to synchronized events: the post settings of the Waterfall theme, the styles
+     * generated for those settings and the page template. All meta of this plugin (wfe_) is copied as well. Other meta, such as
+     * that of other plugins, is not copied. Use the wfe_sync_meta_keys filter to copy additional keys.
+     */
+    const SYNC_META = ['waterfall_meta', 'wpcf_singular_css_fields', '_wp_page_template'];
+
+    /**
      * Checks if we are already syncing. Prevents infinite loops
      */
     private $syncing = false;
@@ -43,7 +50,13 @@ class Events extends \Waterfall_Events\Base {
             ['init', 'register_meta'],
             ['wp_loaded', 'migrate_event_dates'],
             // After the meta boxes are saved, which happens on save_post with priority 10
-            ['save_post', 'save_event', 15, 2]
+            ['save_post', 'save_event', 15, 2],
+            // Synchronized events follow their source event to the trash, and are removed when it is deleted
+            ['wp_trash_post', 'trash_synced_events'],
+            ['before_delete_post', 'delete_synced_events', 10, 2],
+            // Informs editors about dates and times that were ignored when saving an event
+            ['rest_api_init', 'register_notices_route'],
+            ['admin_notices', 'show_date_notices']
         ];
     }
 
@@ -102,15 +115,139 @@ class Events extends \Waterfall_Events\Base {
             return [];
         }
 
+        static $cache = [];
+
+        $current = get_current_blog_id();
+
+        if( isset($cache[$current]) ) {
+            return $cache[$current];
+        }
+
         $sites = get_sites( [
             'archived'      => 0,
             'deleted'       => 0,
             'number'        => (int) apply_filters( 'wfe_sync_max_sites', 100 ),
-            'site__not_in'  => [get_current_blog_id()],
+            'site__not_in'  => [$current],
             'spam'          => 0
         ] );
 
-        return is_array($sites) ? $sites : [];
+        // Events can only be synchronized to sites where this plugin is active, as other sites do not know events
+        $cache[$current] = array_values( array_filter( is_array($sites) ? $sites : [], [__CLASS__, 'plugin_active_on_site'] ) );
+
+        return $cache[$current];
+
+    }
+
+    /**
+     * Whether this plugin is active on a site, either for the whole network or for the site itself
+     *
+     * @param \WP_Site $site The site
+     * @return bool
+     */
+    public static function plugin_active_on_site( $site ) {
+
+        $plugin = plugin_basename( WFE_PATH . 'waterfall-events.php' );
+
+        if( array_key_exists($plugin, (array) get_site_option('active_sitewide_plugins', [])) ) {
+            return true;
+        }
+
+        return in_array( $plugin, (array) get_blog_option($site->blog_id, 'active_plugins', []), true );
+
+    }
+
+    /**
+     * Returns the synchronized copies of an event, as site ID => post ID, for the sites the event is synchronized to.
+     * Targets of sites for which synchronisation is switched off are ignored.
+     *
+     * @param int $id The ID of the source event
+     * @return array The copies
+     */
+    private function get_synced_copies( $id ) {
+
+        $copies = [];
+
+        foreach( self::get_other_sites() as $site ) {
+
+            $target_id = absint( get_post_meta($id, 'wfe_event_sync_target_' . $site->blog_id, true) );
+
+            if( $target_id && get_post_meta($id, 'wfe_event_sync_' . $site->blog_id, true) ) {
+                $copies[(int) $site->blog_id] = $target_id;
+            }
+
+        }
+
+        return $copies;
+
+    }
+
+    /**
+     * Moves the synchronized copies of an event to the trash when the event is trashed
+     *
+     * @param int $id The ID of the trashed post
+     */
+    public function trash_synced_events( $id ) {
+
+        if( $this->syncing || get_post_type($id) !== 'events' || ! self::syncing_enabled() ) {
+            return;
+        }
+
+        $this->syncing = true;
+
+        foreach( $this->get_synced_copies($id) as $site_id => $target_id ) {
+
+            switch_to_blog( $site_id );
+
+            $target = get_post( $target_id );
+
+            if( $target && $target->post_type === 'events' && $target->post_status !== 'trash' && current_user_can('delete_post', $target_id) ) {
+                wp_trash_post( $target_id );
+            }
+
+            restore_current_blog();
+
+        }
+
+        $this->syncing = false;
+
+    }
+
+    /**
+     * Removes the synchronized copies of an event when the event is deleted permanently. Copies that are in the trash are
+     * deleted as well, while copies that are not (anymore) are moved to the trash, so nothing is lost unexpectedly.
+     *
+     * @param int           $id   The ID of the deleted post
+     * @param \WP_Post|null $post The deleted post
+     */
+    public function delete_synced_events( $id, $post = null ) {
+
+        $post = $post instanceof \WP_Post ? $post : get_post( $id );
+
+        if( $this->syncing || ! $post || $post->post_type !== 'events' || ! self::syncing_enabled() ) {
+            return;
+        }
+
+        $this->syncing = true;
+
+        foreach( $this->get_synced_copies($id) as $site_id => $target_id ) {
+
+            switch_to_blog( $site_id );
+
+            $target = get_post( $target_id );
+
+            if( $target && $target->post_type === 'events' && current_user_can('delete_post', $target_id) ) {
+                if( $target->post_status === 'trash' ) {
+                    wp_delete_post( $target_id, true );
+                } else {
+                    wp_trash_post( $target_id );
+                }
+            }
+
+            restore_current_blog();
+
+        }
+
+        $this->syncing = false;
 
     }
 
@@ -146,6 +283,203 @@ class Events extends \Waterfall_Events\Base {
         }
 
         Occurrences::save( $id, $occurrences );
+
+    }
+
+    /**
+     * Returns the problems with the dates and times of an event, which are ignored when the dates of the event are calculated
+     * (see Models\Schedule).
+     *
+     * Invalid times may already be removed when the fields are saved, so the values that were submitted can be given as well.
+     *
+     * @param int   $id     The ID of the event
+     * @param array $posted The submitted values of the event settings, such as $_POST
+     * @return string[] The descriptions of the problems
+     */
+    public static function get_date_problems( $id, $posted = [] ) {
+
+        $problems   = [];
+        $timezone   = Schedule::get_event_timezone( $id );
+        $invalid    = function( $value ) {
+            return is_scalar($value) && trim( (string) $value ) !== '' && Schedule::normalize_time( trim((string) $value) ) === '';
+        };
+
+        if( get_post_meta($id, 'wfe_type', true) === 'multiday' ) {
+
+            $days = isset($posted['wfe_multiday_date']) && is_array($posted['wfe_multiday_date']) ? $posted['wfe_multiday_date'] : get_post_meta( $id, 'wfe_multiday_date', true );
+
+            foreach( is_array($days) ? array_values($days) : [] as $index => $day ) {
+
+                if( ! is_array($day) ) {
+                    continue;
+                }
+
+                $number = $index + 1;
+                $filled = array_filter( array_intersect_key($day, array_flip(['title', 'starttime', 'endtime'])), function( $value ) {
+                    return is_scalar($value) && trim( (string) $value ) !== '';
+                } );
+
+                if( ! Schedule::normalize_date( isset($day['date']) ? $day['date'] : '', $timezone ) ) {
+                    if( $filled ) {
+                        /* translators: %d: The number of the day of a multi-day event */
+                        $problems[] = sprintf( __('Day %d has no valid date and has been ignored.', 'wfe'), $number );
+                    }
+                    continue;
+                }
+
+                foreach( ['starttime' => __('start time', 'wfe'), 'endtime' => __('end time', 'wfe')] as $key => $label ) {
+                    if( isset($day[$key]) && $invalid($day[$key]) ) {
+                        /* translators: 1: The number of the day, 2: start time or end time, 3: The entered time */
+                        $problems[] = sprintf( __('The %2$s "%3$s" of day %1$d is not a valid time (HH:MM, 00:00 to 23:59) and has been ignored.', 'wfe'), $number, $label, (string) $day[$key] );
+                    }
+                }
+
+            }
+
+            return $problems;
+
+        }
+
+        $start  = Schedule::normalize_date( get_post_meta($id, 'wfe_startdate', true), $timezone );
+        $end    = Schedule::normalize_date( get_post_meta($id, 'wfe_enddate', true), $timezone );
+
+        foreach( ['wfe_starttime' => __('start time', 'wfe'), 'wfe_endtime' => __('end time', 'wfe')] as $key => $label ) {
+            $value = isset($posted[$key]) && is_scalar($posted[$key]) ? $posted[$key] : get_post_meta( $id, $key, true );
+            if( $invalid($value) ) {
+                /* translators: 1: start time or end time, 2: The entered time */
+                $problems[] = sprintf( __('The %1$s "%2$s" is not a valid time (HH:MM, 00:00 to 23:59) and has been ignored.', 'wfe'), $label, (string) $value );
+            }
+        }
+
+        if( ! $start ) {
+            if( $end || $problems || Schedule::normalize_time( get_post_meta($id, 'wfe_starttime', true) ) || Schedule::normalize_time( get_post_meta($id, 'wfe_endtime', true) ) ) {
+                $problems[] = __('The event has no start date, so its end date and times are ignored.', 'wfe');
+            }
+            return $problems;
+        }
+
+        if( $end && $end < $start ) {
+            $problems[] = __('The end date is before the start date and has been ignored.', 'wfe');
+        }
+
+        $recurrence = (string) get_post_meta( $id, 'wfe_recurrence', true );
+
+        if( $recurrence && $recurrence !== 'none' && get_post_meta($id, 'wfe_recurrence_end', true) === 'until' ) {
+            $until = Schedule::normalize_date( get_post_meta($id, 'wfe_recurrence_until', true), $timezone );
+            if( $until && $until < $start ) {
+                $problems[] = __('The date on which the repetition ends is before the start date, so the event takes place only once.', 'wfe');
+            }
+        }
+
+        return $problems;
+
+    }
+
+    /**
+     * Returns the key of the transient that holds the date notices of an event for the current user
+     *
+     * @param int $id The ID of the event
+     * @return string
+     */
+    private static function notices_key( $id ) {
+        return 'wfe_date_notices_' . get_current_user_id() . '_' . (int) $id;
+    }
+
+    /**
+     * Stores the problems with the dates of an event for the current user, so they can be shown after saving
+     *
+     * @param int $id The ID of the event
+     */
+    public static function store_date_notices( $id ) {
+
+        // Only the submitted times are needed, the dates are read from the saved meta
+        $posted = [];
+
+        foreach( ['wfe_starttime', 'wfe_endtime', 'wfe_multiday_date'] as $key ) {
+            if( isset($_POST[$key]) ) {
+                $posted[$key] = map_deep( wp_unslash($_POST[$key]), 'sanitize_text_field' );
+            }
+        }
+
+        $problems = self::get_date_problems( $id, $posted );
+
+        if( $problems ) {
+            set_transient( self::notices_key($id), $problems, 10 * MINUTE_IN_SECONDS );
+        } else {
+            delete_transient( self::notices_key($id) );
+        }
+
+    }
+
+    /**
+     * Returns and removes the stored date notices of an event for the current user
+     *
+     * @param int $id The ID of the event
+     * @return string[] The notices
+     */
+    public static function pull_date_notices( $id ) {
+
+        $notices = get_transient( self::notices_key($id) );
+
+        if( $notices !== false ) {
+            delete_transient( self::notices_key($id) );
+        }
+
+        return is_array($notices) ? array_values( array_map('strval', $notices) ) : [];
+
+    }
+
+    /**
+     * Registers the route from which the block editor retrieves the date notices after saving (see assets/scripts/wfe-admin.ts)
+     */
+    public function register_notices_route() {
+
+        register_rest_route( 'wfe/v1', '/date-notices/(?P<id>\d+)', [
+            'methods'               => \WP_REST_Server::READABLE,
+            'args'                  => [
+                'id' => ['validate_callback' => function( $value ) { return is_numeric($value); }]
+            ],
+            'permission_callback'   => function( $request ) {
+                $id = (int) $request['id'];
+                return get_post_type($id) === 'events' && current_user_can( 'edit_post', $id );
+            },
+            'callback'              => function( $request ) {
+                return rest_ensure_response( ['notices' => self::pull_date_notices( (int) $request['id'] )] );
+            }
+        ] );
+
+    }
+
+    /**
+     * Shows the date notices on the edit screen of the classic editor. The block editor shows them through wfe-admin.ts.
+     */
+    public function show_date_notices() {
+
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+
+        if( ! $screen || $screen->base !== 'post' || $screen->post_type !== 'events' || $screen->is_block_editor() || ! isset($_GET['post']) ) {
+            return;
+        }
+
+        $id = absint( wp_unslash($_GET['post']) );
+
+        if( ! $id || ! current_user_can('edit_post', $id) ) {
+            return;
+        }
+
+        $notices = self::pull_date_notices( $id );
+
+        if( ! $notices ) {
+            return;
+        }
+
+        echo '<div class="notice notice-warning is-dismissible"><p><strong>' . esc_html__('Some dates or times of this event have been ignored:', 'wfe') . '</strong></p><ul>';
+
+        foreach( $notices as $notice ) {
+            echo '<li>' . esc_html($notice) . '</li>';
+        }
+
+        echo '</ul></div>';
 
     }
 
@@ -206,8 +540,13 @@ class Events extends \Waterfall_Events\Base {
         // Saving the dates is required for sorting, so it also happens if posts are saved programmatically
         self::save_event_dates( $id );
 
-        // Synchronized events are also saved, which should not synchronize them again
-        if( $this->syncing || $post->post_status === 'auto-draft' || ! self::syncing_enabled() ) {
+        // When the event settings are saved from the edit screen, the editor is informed about dates that were ignored
+        if( wfe_is_event_edit_request() && isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST' && get_current_user_id() ) {
+            self::store_date_notices( $id );
+        }
+
+        // Synchronized events are also saved, which should not synchronize them again. Trashed events are handled by trash_synced_events().
+        if( $this->syncing || in_array($post->post_status, ['auto-draft', 'trash'], true) || ! self::syncing_enabled() ) {
             return;
         }
 
@@ -244,9 +583,14 @@ class Events extends \Waterfall_Events\Base {
         $featured_image = $this->get_attachment_data( (int) get_post_thumbnail_id($id) );
         $marker_image   = $this->get_attachment_data( (int) rtrim( (string) get_post_meta($id, 'wfe_location_icon', true), ',' ) );
         $meta           = [];
+        $meta_keys      = (array) apply_filters( 'wfe_sync_meta_keys', self::SYNC_META, $id );
 
         foreach( (array) get_post_meta($id) as $key => $values ) {
             if( in_array($key, self::SYNC_SKIP_META, true) || strpos($key, 'wfe_event_sync_') === 0 || ! isset($values[0]) ) {
+                continue;
+            }
+            // Only our own meta and that of the theme is copied, see SYNC_META
+            if( strpos($key, 'wfe_') !== 0 && ! in_array($key, $meta_keys, true) ) {
                 continue;
             }
             $meta[$key] = maybe_unserialize( $values[0] );
@@ -297,6 +641,13 @@ class Events extends \Waterfall_Events\Base {
         // The user should be able to edit events on the target site
         if( $target_id ? ! current_user_can('edit_post', $target_id) : ! current_user_can('edit_posts') ) {
             return 0;
+        }
+
+        // A copy that was trashed is restored when its source event is saved again
+        if( $target_id && $target->post_status === 'trash' ) {
+            wp_untrash_post( $target_id );
+            delete_post_meta( $target_id, '_wp_trash_meta_status' );
+            delete_post_meta( $target_id, '_wp_trash_meta_time' );
         }
 
         $data = [

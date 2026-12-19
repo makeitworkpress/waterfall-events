@@ -4,7 +4,7 @@ Waterfall Events upgrades the [Waterfall WordPress theme](https://makeitwork.pre
 
 The plugin is an *extension* of Waterfall rather than a standalone plugin. It does not register its own admin page or its own asset pipeline; instead it injects configuration arrays into the theme's configuration handler, which then performs the actual registration through the theme's `WP_Register`, `WP_Enqueue` and `WP_Custom_Fields` packages.
 
-- **Version:** 0.1.9
+- **Version:** 0.1.10
 - **Requires:** WordPress, the Waterfall theme (as template or parent), PHP 8.1+
 - **Recommended:** a Google Maps API key; Elementor if you prefer widgets over blocks
 - **Text domain:** `wfe`
@@ -104,6 +104,8 @@ Registered in `config/meta.php` and rendered by the theme's `WP_Custom_Fields` p
 The **"Recurrence"** section holds the repeat settings, see [Recurring events](#recurring-events).
 
 The derived dates are written on `save_post` at priority 15, after the fields have been saved at priority 10. Events saved with earlier versions are migrated on `wp_loaded`, in batches of 100 in the admin, cron and WP-CLI and of 10 on other requests, tracked by the `wfe_dates_version` option and an ID cursor in `wfe_dates_cursor`.
+
+Dates and times that are ignored when the dates are calculated, such as an end date before the start date or an invalid time, are reported to the editor after saving: in the block editor as warnings retrieved from the `wfe/v1/date-notices/<id>` REST route by `wfe-admin.ts`, and in the classic editor as an admin notice.
 
 ### Term meta
 
@@ -238,7 +240,7 @@ add_filter( 'wfe_components_props_dates', function( $props, $params ) {
 
 ## Multisite
 
-When `events_enable_syncing` is on, each event gets a per-site switch (`wfe_event_sync_<blog_id>`) and a target selector (`wfe_event_sync_target_<blog_id>`). On save, `Controllers\Events::save_event()` copies the event to each selected site, if the user can edit events there: post content, post meta, the featured image and the custom marker image are sideloaded, and the created post ID is written back so subsequent saves update rather than duplicate. A target that no longer exists is replaced by a new event. The sync fields only load on the screens that edit events, as they switch to every site.
+When `events_enable_syncing` is on, each event gets a per-site switch (`wfe_event_sync_<blog_id>`) and a target selector (`wfe_event_sync_target_<blog_id>`). On save, `Controllers\Events::save_event()` copies the event to each selected site, if the user can edit events there: post content, the meta of this plugin (`wfe_*`) and of the theme (`waterfall_meta`, `wpcf_singular_css_fields`, `_wp_page_template`, extendable with `wfe_sync_meta_keys`), the featured image and the custom marker image are sideloaded, and the created post ID is written back so subsequent saves update rather than duplicate. A target that no longer exists is replaced by a new event. Only sites where the plugin is active are offered, and the target selector only lists events that are published or readable by the current user. When the source event is trashed, its copies are trashed too; when it is deleted permanently, trashed copies are deleted and other copies are trashed. Copies are restored from the trash when the source is saved again. The sync fields only load on the screens that edit events, as they switch to every site.
 
 Syncing is one-way, and **taxonomy terms are not copied**. The target ID is exposed through the REST API so the block editor script can back-fill it after the first save.
 
@@ -267,7 +269,11 @@ Syncing is one-way, and **taxonomy terms are not copied**. The target ID is expo
 | `wfe_event_schema` | filter | The schema of a single event, with the event ID. Return an empty value to disable it. |
 | `wfe_currency_symbols` | filter | The mapping of currency symbols to ISO 4217 codes for the schema. |
 | `wfe_ical_max_events` / `wfe_ical_feed_args` | filter | The number of events and the query arguments of iCalendar feeds. |
-| `wfe_ical_cache_time` | filter | How long iCalendar feeds are cached, in seconds. Default an hour. |
+| `wfe_ical_cache_time` | filter | How long iCalendar feeds are cached, in seconds. Default an hour. Cached feeds are invalidated when an event or one of its terms changes. |
+| `wfe_ical_maintenance_mode` | filter | Whether iCalendar files are withheld because Elementor's maintenance or coming soon mode applies to the visitor. |
+| `wfe_free_price_label` | filter | The label shown for a price of 0, default "Free". Receives the event ID. |
+| `wfe_sync_meta_keys` | filter | Meta keys besides `wfe_*` that are copied to synchronized events. Receives the event ID. |
+| `wfe_network_option_keys` | filter | The network options that are preserved when a user who is not a super admin saves the theme options. |
 | `wfe_daily` | action | Cron event that extends recurring events without an end. |
 
 `{name}` is the lowercased component name: `add_to_calendar`, `calendar`, `dates`, `details`, `events`, `locations`, `map`, `organizers`, `price`, `summary`.
@@ -310,6 +316,8 @@ The plugin checks for the Waterfall theme on `after_setup_theme`, when the theme
 ### Rewrite rules
 
 The post type and taxonomies are registered on `init` by the theme, which is well after `register_activation_hook` runs. Activating therefore only deletes the `wfe_rewrite_version` option, and `Plugin::maybe_flush_rewrite_rules()` performs the actual flush on `wp_loaded` once `events` exists. Because the stored version is the marker, this happens at most once per site per plugin version, covers every site of a network wide activation, and re-runs automatically when an update changes one of the rewrite slugs.
+
+The `events` post type is hierarchical, which adds a catch-all rule for (child) events under `events/`. `Plugin::prioritize_taxonomy_rules()` moves the rules of the category, tag, location and organizer archives in front of the post type rules, so these archives and their feeds resolve.
 
 ## Development
 

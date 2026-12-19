@@ -32,8 +32,34 @@ class Single_Events extends \Waterfall_Events\Base {
         ];
 
         $this->filters = [
-            ['body_class', 'body_class']
+            ['body_class', 'body_class'],
+            ['the_content', 'keep_empty_content', PHP_INT_MAX]
         ];
+
+    }
+
+    /**
+     * Keeps the content of an event without any content from being empty.
+     *
+     * The content atom of WP-Components does not render anything when the content is empty, including the
+     * components_content_before and components_content_after hooks that our components are displayed in. Events often
+     * have no content besides their event details, so a single space is returned instead, which renders an (empty) content
+     * container with our components. This runs last, so other filters, such as those of page builders, take precedence.
+     *
+     * @param string $content The filtered content
+     * @return string The content
+     */
+    public function keep_empty_content( $content ) {
+
+        if( ! is_string($content) || trim($content) !== '' || doing_filter('get_the_excerpt') || ! in_the_loop() ) {
+            return $content;
+        }
+
+        if( ! $this->rendering_queried_event() ) {
+            return $content;
+        }
+
+        return ' ';
 
     }
 

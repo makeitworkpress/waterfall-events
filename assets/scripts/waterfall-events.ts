@@ -49,14 +49,67 @@ function initializeElementor(): void {
 }
 
 /**
+ * Runs a callback once the body of the document exists.
+ *
+ * Within the iframe of the block editor, our script is added to the head of the document before its body is created,
+ * while the ready state of that document does not have to be "loading" anymore.
+ *
+ * @param callback The function to execute.
+ */
+function whenBody(callback: () => void): void {
+    if (document.body) {
+        callback();
+        return;
+    }
+
+    let done = false;
+
+    const run = (): void => {
+        if (done || !document.body) {
+            return;
+        }
+
+        done = true;
+        observer?.disconnect();
+        callback();
+    };
+
+    const observer = typeof MutationObserver !== 'undefined' ? new MutationObserver(run) : undefined;
+
+    observer?.observe(document.documentElement, { childList: true });
+    document.addEventListener('DOMContentLoaded', run, { once: true });
+    window.addEventListener('load', run, { once: true });
+}
+
+/**
+ * Whether the script runs within the block editor, either in the editor page itself or in its iframe. The classes of the
+ * body of the iframe are only added once the editor has rendered it, so the name of the iframe is checked as well.
+ */
+function isBlockEditor(): boolean {
+    const body = document.body;
+
+    if (body && (body.classList.contains('block-editor-iframe__body') || body.classList.contains('block-editor-page'))) {
+        return true;
+    }
+
+    if (window.name === 'editor-canvas') {
+        return true;
+    }
+
+    try {
+        const frame = window.frameElement as HTMLIFrameElement | null;
+        return frame !== null && (frame.name === 'editor-canvas' || frame.closest('.block-editor-iframe__scale-container, .editor-canvas__iframe, .edit-post-visual-editor, .editor-visual-editor') !== null);
+    } catch {
+        // The parent document is not accessible, so this is not the editor
+        return false;
+    }
+}
+
+/**
  * Watches the block editor for server-side rendered previews of our blocks.
  */
 function observeBlockEditor(): void {
-    const isEditor =
-        document.body.classList.contains('block-editor-iframe__body') ||
-        document.body.classList.contains('block-editor-page');
-
-    if (!isEditor || typeof MutationObserver === 'undefined') {
+    if (!document.body || !isBlockEditor() || typeof MutationObserver === 'undefined') {
         return;
     }
 
@@ -76,11 +129,16 @@ function observeBlockEditor(): void {
         window.clearTimeout(timeout);
         timeout = window.setTimeout(() => initialize(document), 100);
     }).observe(document.body, { childList: true, subtree: true });
+
+    // Previews that were rendered before we started observing
+    initialize(document);
 }
 
 initializeElementor();
 
 ready(() => {
-    initialize(document);
-    observeBlockEditor();
+    whenBody(() => {
+        initialize(document);
+        observeBlockEditor();
+    });
 });
