@@ -1,234 +1,411 @@
 # Waterfall Events
 
-Waterfall Events upgrades the [Waterfall WordPress theme](https://makeitwork.press/wordpress-themes/waterfall/) with event capabilities: an `events` post type, event metadata (dates, price, registration, locations, organizers), and front-end views including a FullCalendar calendar, a Google Maps map with clustering and filtering, and an events list. Events can repeat daily, weekly, monthly or yearly, have their own timezone, a status (cancelled, postponed) and online attendance, and are published as schema.org Event data and as iCalendar files and feeds. Every view is available as a Gutenberg block and as an Elementor widget, and single events and event archives can be configured in the customizer.
+Waterfall Events adds events to the [Waterfall WordPress theme](https://makeitwork.press/wordpress-themes/waterfall/). It registers an `events` post type with categories, tags, locations and organizers, and fields for dates and times, timezones, recurrence, status, attendance, price and registration. Events can be shown as a list, a Google Maps map or a FullCalendar calendar. Every component is available as a Gutenberg block and as an Elementor widget. Single events and event archives are configured in the customizer. Events are also published as schema.org data and as iCalendar files and feeds.
 
-The plugin is an *extension* of Waterfall rather than a standalone plugin. It does not register its own admin page or its own asset pipeline; instead it injects configuration arrays into the theme's configuration handler, which then performs the actual registration through the theme's `WP_Register`, `WP_Enqueue` and `WP_Custom_Fields` packages.
+The plugin extends the theme and does not work on its own. It adds its post type, fields, options, assets and Elementor widgets to the configuration of the theme, which registers them through its own packages (WP Custom Fields, WP Components and others).
 
 - **Version:** 0.1.10
-- **Requires:** WordPress, the Waterfall theme (as template or parent), PHP 8.1+
-- **Recommended:** a Google Maps API key; Elementor if you prefer widgets over blocks
 - **Text domain:** `wfe`
 - **License:** GPL-3.0
 
 ## Table of contents
 
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [What the plugin registers](#what-the-plugin-registers)
-- [Event fields](#event-fields)
-- [Recurring events](#recurring-events)
-- [Timezones](#timezones)
-- [Schema and calendar export](#schema-and-calendar-export)
-- [Customizer](#customizer)
-- [Blocks](#blocks)
+- [Requirements](#requirements)
+- [Installation and updates](#installation-and-updates)
+- [Features](#features)
+  - [Post type and taxonomies](#post-type-and-taxonomies)
+  - [Event fields](#event-fields)
+  - [Recurring events](#recurring-events)
+  - [Timezones and dates](#timezones-and-dates)
+  - [Single events](#single-events)
+  - [Event archives](#event-archives)
+  - [iCalendar files and feeds](#icalendar-files-and-feeds)
+  - [Add to calendar](#add-to-calendar)
+  - [Structured data](#structured-data)
+  - [Multisite syncing](#multisite-syncing)
+  - [Cron and stored occurrences](#cron-and-stored-occurrences)
+  - [Notices for invalid dates](#notices-for-invalid-dates)
+- [Gutenberg blocks](#gutenberg-blocks)
 - [Elementor widgets](#elementor-widgets)
-- [Components and templates](#components-and-templates)
-- [Multisite](#multisite)
-- [Hook reference](#hook-reference)
-- [Architecture](#architecture)
+- [Settings](#settings)
+- [Developers](#developers)
 - [Development](#development)
-- [Caveats](#caveats)
+- [Changelog](#changelog)
+- [About](#about)
 
-## Installation
+## Requirements
 
-1. Install and activate the Waterfall theme (or a child theme with `Template: waterfall`). Without it the plugin disables itself and shows an admin notice.
-2. Drop this plugin into `wp-content/plugins/waterfall-events` and activate it.
-3. Set a Google Maps API key under **Waterfall → Maps API Key** if you intend to use the map, the single-event location map, or the address autocomplete in the admin.
+- **The Waterfall theme**, active as the theme or as the parent of a child theme. The plugin checks for the theme on `after_setup_theme`. Without it, the plugin does nothing and shows an admin notice to users who can activate plugins.
+- **PHP 8.1** or higher (`Requires PHP` in the plugin header).
+- **WordPress:** the plugin header sets no minimum version. The current Waterfall theme requires WordPress 6.9.
+- **Optional:** a Google Maps API key for the events map, the location maps and the address search in the admin. Elementor, if you use the widgets.
 
-Rewrite rules are flushed automatically on the first request after activation, so `/events/…` URLs work straight away.
+## Installation and updates
 
-The plugin keeps itself up to date from its GitHub repository through `makeitworkpress/wp-updater`, which is bundled in `vendor/`.
+1. Install and activate the Waterfall theme, or a child theme of it.
+2. Upload the plugin to `wp-content/plugins/waterfall-events` and activate it. Network activation is supported.
+3. To use maps, enter a Google Maps API key under **Waterfall → General → Google Maps API Key**. This is a theme option (`maps_api_key`) that all Waterfall extensions share.
 
-## Configuration
+Rewrite rules are flushed automatically once per site after activation and after each version update, so `/events/` URLs work without saving the permalink settings.
 
-Settings are appended to the theme's own options screen rather than a separate page.
+**Updates.** The plugin bundles [`makeitworkpress/wp-updater`](https://github.com/makeitworkpress/wp-updater) in `vendor/` and registers itself for updates from `https://github.com/makeitworkpress/waterfall-events`. The updater reads the tags of that repository through the GitHub API. When a tag that looks like a version number (an optional `v` prefix is allowed) is higher than the installed version, WordPress offers the update in the normal update screens. Update checks are cached for 12 hours by default. The plugin folder must be named `waterfall-events`.
 
-**WP Admin → Waterfall → Event Settings** (stored in the `waterfall_options` option):
+## Features
 
-| Setting | Description |
-| --- | --- |
-| `events_currency` | Global currency symbol, used as a fallback when an event has no `wfe_currency` of its own. |
-| `events_date_format` / `events_time_format` | Date and time formats of events, such as `j F Y` and `H:i`. Fall back to the formats of the site. |
-| `events_cluster_icon_path` | URL to a directory containing custom marker cluster icons named `m1.png` … `m5.png`. Defaults to the bundled icons in `assets/img/`. |
-| `events_enable_syncing` | Multisite only, super admins only. Reveals the per-event cross-site sync fields. |
-| `events_calendar_multisite_source` | Multisite only, super admins only. Lets the calendar widget pull events from every public site in the network. |
+### Post type and taxonomies
 
-The Google Maps key is a *theme* option (`maps_api_key`), shared with all other Waterfall extensions.
+The post type and taxonomies are defined in `config/general.php`.
 
-## What the plugin registers
+**Post type `events`**: hierarchical, with an archive at `/events/`, available in the REST API and the block editor. Supports title, editor, excerpt, featured image, author, comments and custom fields.
 
-Defined in `config/general.php` and handed to the theme as the `register` configuration.
-
-**Post type `events`** — hierarchical, has an archive, `show_in_rest`, `dashicons-calendar`, menu position 20. Supports `author`, `comments`, `editor`, `excerpt`, `thumbnail`, `title` and `custom-fields`.
-
-**Taxonomies** (all on `events`, all `show_in_rest`, all shown as admin columns):
-
-| Taxonomy | Hierarchical | Rewrite slug |
+| Taxonomy | Hierarchical | URL slug |
 | --- | --- | --- |
 | `events_category` | yes | `events/category` |
 | `events_tag` | no | `events/tag` |
 | `events_location` | yes | `events/location` |
 | `events_organizer` | yes | `events/organizer` |
 
-All slugs pass through `_x()` and are therefore translatable. The plugin also removes the core attachment rewrite rule `events/[^/]+/([^/]+)/?$` via `rewrite_rules_array`, because it would otherwise shadow the taxonomy archives.
+The slugs can be translated (with the `wfe` text domain). The taxonomy archives and their feeds work next to the hierarchical post type, because the plugin moves the taxonomy rewrite rules in front of the catch-all rule of the post type. It also removes the attachment rule `events/[^/]+/([^/]+)/?$`.
 
-## Event fields
+### Event fields
 
-Registered in `config/meta.php` and rendered by the theme's `WP_Custom_Fields` package.
+The fields are defined in `config/meta.php` and shown in the **Event Settings** box, which has four tabs.
 
-### Event post meta — "Event Settings" box
+**General Settings**
 
-| Meta key | Type | Notes |
+| Meta key | Field | Notes |
 | --- | --- | --- |
-| `wfe_type` | select | `normal` (default) or `multiday`. |
-| `wfe_status` | select | `scheduled` (default), `cancelled`, `postponed` or `rescheduled`. Shown as a badge in dates, calendars and maps, and used in the schema and iCalendar data. |
-| `wfe_attendance` | select | `offline` (default), `online` or `mixed`. |
-| `wfe_online_url` | url | Link to the stream or meeting, for online and mixed events. |
-| `wfe_timezone` | select | The timezone of the event. Empty uses the timezone of the site. |
-| `wfe_description` | textarea | Short description, used by the summary and the map info window. |
+| `wfe_type` | select | `normal` (Regular, default) or `multiday`. |
+| `wfe_description` | textarea | Short description. Used by the summary, the map info window, calendar exports and schema. Falls back to the excerpt. |
 | `wfe_registration` | url | Registration link. |
-| `wfe_registration_label` | text | Button label, falls back to *Register*. |
-| `wfe_multiday_date` | repeatable | Only for `multiday` events. Rows of `title`, `date`, `starttime`, `endtime`. |
-| `wfe_startdate` / `wfe_enddate` | datepicker | Stored as Unix timestamps. |
-| `wfe_starttime` / `wfe_endtime` | time | `HH:MM` strings. |
-| `wfe_currency` | text | Overrides the global `events_currency`. |
-| `wfe_cost` | number | Event price. |
-| `wfe_website` | url | Event website. |
-| `wfe_location` | location | Composite field with `street`, `number`, `postal_code`, `city`, `country`, `lat`, `lng`. |
+| `wfe_registration_label` | text | Label of the registration button. Without it, the customizer label is used (default *Register*). |
+| `wfe_multiday_date` | repeatable | Multi-day events only. Each day has a `title`, `date`, `starttime` and `endtime`. |
+| `wfe_startdate` / `wfe_enddate` | datepicker | Start and end date of a regular event. |
+| `wfe_starttime` / `wfe_endtime` | time | `HH:MM`. |
+| `wfe_timezone` | select | The timezone of the event. Empty means the timezone of the site. |
+| `wfe_status` | select | `scheduled` (default), `cancelled`, `postponed` or `rescheduled`. |
+| `wfe_attendance` | select | `offline` (on location, default), `online` or `mixed`. |
+| `wfe_online_url` | url | Public link to join online. Shown when attendance is not `offline`. |
+| `wfe_currency` | text | Currency of this event. Falls back to the global currency in the options. |
+| `wfe_cost` | number | Price. A price of `0` is shown as *Free* (filter `wfe_free_price_label`). An empty price shows nothing. |
+| `wfe_website` | url | External website of the event. |
+
+There is no separate all-day field. An event (or a day of a multi-day event) without times counts as all-day. An event without an end time lasts until the end of its end date. An end time earlier than the start time on the same date means that the event ends the next day.
+
+**Recurrence**: see [Recurring events](#recurring-events).
+
+**Custom Location**
+
+| Meta key | Field | Notes |
+| --- | --- | --- |
+| `wfe_location` | location | Address with `street`, `number`, `postal_code`, `city`, `country`, `lat` and `lng`. Use it instead of a location term. |
 | `wfe_location_icon` | media | Custom map marker for this event. |
-| `wfe_disable_components` | checkbox | Suppresses the automatic summary/details/organizers/locations output on the single event. |
-| `wfe_sort_date` | *derived* | Start timestamp written on save, used for sorting events chronologically. `0` for events without a date. Not a UI field. |
-| `wfe_end_date` | *derived* | End timestamp written on save, used to filter upcoming and past events. A missing end time counts as the end of the day. For recurring events, the end of the last occurrence. Not a UI field. |
-| `wfe_recurring_open` | *derived* | `1` for recurring events without an end, which are extended daily. Not a UI field. |
 
-The **"Recurrence"** section holds the repeat settings, see [Recurring events](#recurring-events).
+**Advanced**
 
-The derived dates are written on `save_post` at priority 15, after the fields have been saved at priority 10. Events saved with earlier versions are migrated on `wp_loaded`, in batches of 100 in the admin, cron and WP-CLI and of 10 on other requests, tracked by the `wfe_dates_version` option and an ID cursor in `wfe_dates_cursor`.
+| Meta key | Field | Notes |
+| --- | --- | --- |
+| `wfe_disable_components` | switch | Turns off the automatic output of the event components on this single event, so you can build the page yourself, for example with blocks. |
+| `wfe_event_sync_{blog_id}` / `wfe_event_sync_target_{blog_id}` | switch / select | Multisite syncing, see [Multisite syncing](#multisite-syncing). |
 
-Dates and times that are ignored when the dates are calculated, such as an end date before the start date or an invalid time, are reported to the editor after saving: in the block editor as warnings retrieved from the `wfe/v1/date-notices/<id>` REST route by `wfe-admin.ts`, and in the classic editor as an admin notice.
+**Term fields**
 
-### Term meta
+- `events_organizer` → `wfe_organizer_meta` with `email`, `phone` and `website`.
+- `events_location` → `wfe_location_meta` with a `location` address field, `email`, `phone`, `website` and `location_icon` (custom map marker).
 
-- **`events_organizer`** → `wfe_organizer_meta` with `email`, `phone`, `website`.
-- **`events_location`** → `wfe_location_meta` with a `location` composite field, plus `email`, `phone`, `website` and `location_icon`.
+The Locations component uses the custom location of the event if any of its fields is filled, and the assigned location terms otherwise. The events map uses the custom location if it has coordinates, and the location terms otherwise. Locations without coordinates are listed but get no map marker.
 
-An event's location may come from either its own `wfe_location` meta or from an assigned `events_location` term; the components prefer the post meta and fall back to the term when no coordinates are present.
+**Calculated meta.** When an event is saved (on `save_post`, priority 15, after the fields), the plugin also saves:
 
-## Recurring events
+| Meta key | Notes |
+| --- | --- |
+| `wfe_sort_date` | Start of the first occurrence (UTC timestamp), `0` without dates. |
+| `wfe_end_date` | End of the last occurrence (UTC timestamp). Used to filter upcoming and past events. |
+| `wfe_recurring_open` | `1` for recurring events without an end. |
 
-The **Recurrence** section of the event settings lets a regular (not multi-day) event repeat:
+These keys are protected: they are not available in the REST API and cannot be set directly. Events saved with older versions are migrated in batches on `wp_loaded`: 100 per request in the admin, cron and WP-CLI, and 10 on other requests. Progress is stored in the `wfe_dates_version` and `wfe_dates_cursor` options.
+
+### Recurring events
+
+Regular events can repeat. Multi-day events cannot.
 
 | Meta key | Notes |
 | --- | --- |
 | `wfe_recurrence` | `none` (default), `daily`, `weekly`, `monthly` or `yearly`. |
-| `wfe_recurrence_interval` | Every 1–99 days, weeks, months or years. |
-| `wfe_recurrence_weekdays` | Weekly only: the weekdays (`MO` … `SU`). Defaults to the weekday of the start date. |
-| `wfe_recurrence_monthly` | Monthly only: on the same day of the month (`day`), on the same weekday position such as the second Tuesday (`weekday`), or on the last such weekday (`last`). |
-| `wfe_recurrence_end` | `never`, `until` a date (`wfe_recurrence_until`) or after a number of times (`wfe_recurrence_count`, max 999). |
-| `wfe_recurrence_exceptions` | Dates on which the event does not take place. |
+| `wfe_recurrence_interval` | Repeat every 1 to 99 days, weeks, months or years. |
+| `wfe_recurrence_weekdays` | Weekly only: `MO` to `SU`. Defaults to the weekday of the start date. |
+| `wfe_recurrence_monthly` | Monthly only: the same day of the month (`day`, default), the same weekday position such as the second Tuesday (`weekday`), or the last such weekday of the month (`last`). |
+| `wfe_recurrence_end` | `never` (default), `until` a date (`wfe_recurrence_until`) or `count` (`wfe_recurrence_count`, 1 to 999). |
+| `wfe_recurrence_exceptions` | Skipped dates, such as holidays. |
 
-The start date and times of the event are those of the first occurrence. The rules follow RFC 5545, so they translate one-to-one into an `RRULE` for calendar applications: months without the day (such as the 31st) and 29 February in other years are skipped, and the count includes the exceptions.
+The start date and times of the event are those of the first occurrence. The rules follow RFC 5545, so they can be exported as an `RRULE`. Months without the day (such as the 31st) and 29 February in other years are skipped, and the count includes skipped dates.
 
-**Calculation.** `Models\Schedule` calculates all occurrences in the timezone of the event, so 19:30 stays 19:30 across daylight saving time changes. It is the single source of dates for every component: single events show the next occurrence (or the next few, see the *upcoming* setting) and a description such as *Every 2 weeks on Sunday*, calendars show every occurrence, and lists, maps and summaries show the next one. Occurrences are calculated up to two years ahead (filter `wfe_recurrence_horizon`) and up to 1000 per event (filter `wfe_max_occurrences`).
+`Models\Schedule` calculates all occurrences in the timezone of the event, so a time such as 19:30 stays the same across daylight saving time changes. Occurrences are calculated up to two years ahead (filter `wfe_recurrence_horizon`), with a maximum of 1000 per event (filter `wfe_max_occurrences`).
 
-**Storage and queries.** Occurrences are also stored in a custom table, `{$wpdb->prefix}wfe_occurrences` (one per site, with `event_id`, `start_utc`, `end_utc` and `all_day`), written by `Controllers\Occurrences` whenever an event is saved. Filtering on upcoming and past events stays a plain meta query on `wfe_sort_date` and `wfe_end_date`, which span the whole series. Sorting by event date joins the table to order events by their *next* occurrence, so a weekly event that started last year is listed among this week's events. Add `'wfe_event_order' => 'ASC'` (or `DESC`) to a `WP_Query` to use it in your own queries; `wfe_add_sort_query_args()` does this for you. Until the table exists and all events are migrated, sorting falls back to the first date.
+- Single events show the next occurrence, or the next few (customizer setting), and a description such as *Every 2 weeks on Sunday*.
+- Calendars show every occurrence from one year ago (filter `wfe_calendar_recurring_lookback`) up to the horizon.
+- Lists, maps and summaries show the next occurrence.
 
-Series without an end are extended by the `wfe_daily` cron event, which rewrites the occurrences of events with `wfe_recurring_open`, 500 per run (filter `wfe_extend_max_events`). The table is created on `init` and upgraded when `Occurrences::DB_VERSION` changes; it is not removed when the plugin is deleted.
+### Timezones and dates
 
-## Timezones
+Each event uses the timezone of the site unless `wfe_timezone` is set. Dates and times are shown in the timezone of the event. Events with their own timezone also show its abbreviation, such as EST. Schema data, calendar files and add-to-calendar links include the timezone.
 
-Each event has the timezone of the site, unless one is chosen in `wfe_timezone`. Dates and times are shown in the timezone of the event, with its abbreviation when it differs from the site, and exported with the timezone to schema and calendar applications.
+The datepicker of the theme saves a date as the timestamp of midnight in the browser of the editor. `Schedule::normalize_date()` converts this back to the calendar date: a timestamp that is midnight in the timezone of the site or the event gives that date, and any other timestamp is rounded to the nearest midnight UTC. This gives the right date for editors between UTC−12 and UTC+12. Dates saved as `Y-m-d` are used as they are.
 
-The datepicker of the theme stores dates as the timestamp of midnight in the browser of the editor. `Schedule::normalize_date()` therefore recovers the calendar date, rather than using the timestamp as a moment: a timestamp that is midnight in the timezone of the site or the event gives that date, any other is rounded to the nearest midnight in UTC, which is correct for editors anywhere between UTC−12 and UTC+12. Dates stored as `Y-m-d` strings are used as they are. The times are combined with the date in the timezone of the event, so an event no longer shifts by a few hours.
+Date and time formats come from the plugin options and fall back to the formats of the site.
 
-## Schema and calendar export
+### Single events
 
-**Schema.** `Views\Schema` adds an [Event](https://schema.org/Event) as JSON-LD to single events, with the dates of the current occurrence, the status, the attendance mode, the place or virtual location, the price as an offer and the organizers. Recurring events also get an `eventSchedule`. Filter the data with `wfe_event_schema`, or disable it with the theme option that disables schema for the `events` post type. The currency symbols are mapped to ISO codes through `wfe_currency_symbols`.
+On single events, the content atom of WP Components (used by the theme) fires `components_content_before` and `components_content_after` around the content. The plugin shows its components there, as set in **Customizer → Layout → Events**. Each of these components can be placed before the content, after it, or hidden:
 
-**iCalendar.** `Controllers\Ical` serves `.ics` files with timezones, recurrence rules and exceptions:
+| Component | Default position | Shows |
+| --- | --- | --- |
+| Summary | before | Short description, registration button and dates. |
+| Dates | hidden | Status, dates and times, the upcoming dates and the recurrence description of recurring events, and the timezone abbreviation. |
+| Price | hidden | Currency and amount, or *Free*. |
+| Details | after | Dates, attendance and online link, price, categories, tags, website, registration button and add-to-calendar links. |
+| Organizers | after | Organizer terms with email, phone and website. |
+| Locations | after | Addresses, contact details and a map. |
+| Add to Calendar | hidden | Links to Google Calendar, Outlook.com and the `.ics` file. |
 
-- `?wfe-ical=1` on a single event downloads that event.
-- `?wfe-ical=1` on the events archive or an event taxonomy archive returns a subscribable feed of the events of the archive that ended less than a month ago (max 500, filters `wfe_ical_max_events` and `wfe_ical_feed_args`). `/?wfe-ical=feed` returns the feed of all events. Feeds are cached for an hour (filter `wfe_ical_cache_time`) and refreshed when a post changes. Password protected events are left out.
+Components are only shown for the event that is being viewed, and not for events nested in the page, such as related events. They are not shown when `wfe_disable_components` is set. An event without content still shows its components.
+
+Event components show nothing for password protected events until the password has been entered. Blocks and widgets only show events that the visitor may read.
+
+### Event archives
+
+The settings in **Customizer → Layout → Events Archives** apply to the events archive and to the archives of the four event taxonomies:
+
+- **Display:** the default archive of the theme, an events list with event details, a map or a calendar. A map or calendar can show the list of events below it.
+- **Sorting:** default sorting of the theme, by event date (next occurrence first, or latest first), by publication date or by title. A sorting set in the URL takes precedence.
+- **Period:** all, upcoming and ongoing, or past events.
+- **Subscribe link:** a `webcal://` link and a download link for the iCalendar feed of the archive.
+- **Events list:** show the dates, location, price, categories, tags and registration button of each event. The list uses the archive settings of the theme, such as columns and image size.
+- **Map:** center, zoom, fit to markers, clustering and grid size, country/category/tag filters, height and custom JSON styles (for example from Snazzy Maps).
+- **Calendar:** initial view (month, week, day or list), language, and the source of events (this site or the whole network, if enabled in the options).
+
+On taxonomy archives, the map and calendar only show the events of that term. The map filters work in the browser on the markers that have been loaded. Maps and calendars load up to 1000 events (filters `wfe_map_max_events` and `wfe_calendar_max_events`).
+
+When an Elementor Pro theme builder template is assigned to single events or event archives, the matching customizer settings are hidden, because the template replaces the output of the plugin.
+
+### iCalendar files and feeds
+
+`Controllers\Ical` serves iCalendar files when the `wfe-ical` query argument is present:
+
+| URL | Result |
+| --- | --- |
+| `/events/my-event/?wfe-ical=1` | Downloads the event as `{slug}.ics`. |
+| `/events/?wfe-ical=1` | Feed of all events. |
+| `/events/category/{term}/?wfe-ical=1` (also tag, location and organizer) | Feed of the events of that term, including child terms. |
+| `/?wfe-ical=feed` | Feed of all events, served on the front page or blog page. Used when the post type has no archive link. |
+
+- Feeds contain published events without a password that have not ended or ended less than a month ago, with a maximum of 500 (filters `wfe_ical_max_events` and `wfe_ical_feed_args`). Feeds are served inline, so calendar applications can subscribe to them.
+- Events are exported in their own timezone with a `VTIMEZONE` component. Recurring events are exported as one series with `RRULE` and `EXDATE`. Each day of a multi-day event is a separate event. The status, location and URL are included.
+- Feeds are cached in transients for an hour (filter `wfe_ical_cache_time`). The cache is cleared when an event is saved or deleted, or when an event term is assigned, edited or deleted. The cache key also contains the date and the locale.
+- Password protected single events are not exported.
+- **Maintenance mode:** when the maintenance or coming soon mode of Elementor applies to the visitor, no iCalendar file is served and the request continues to the maintenance page. The plugin follows the exclusion settings of Elementor (logged-in users or selected roles). Change the result with the `wfe_ical_maintenance_mode` filter.
 - `wfe_get_ical_url( $id, $term )` returns these URLs.
 
-**Add to calendar.** The `Add_To_Calendar` component links to Google Calendar (with the recurrence), Outlook.com, Office 365 (the next occurrence) and the `.ics` download. It is hidden for cancelled events and events without upcoming dates. It can be placed on single events through the customizer, shown inside Details, or used as the `wfe/add-to-calendar` block or the **Add to Calendar** Elementor widget. Archives can show a subscribe link to the feed (`events_archive_subscribe`).
+### Add to calendar
 
-## Customizer
+The Add to Calendar component links to:
 
-The plugin adds settings to the sections that the theme creates for the `events` post type (`config/customizer.php`). All defaults live in `wfe_get_layout_defaults()` (filter `wfe_layout_defaults`), so the customizer and the front-end always agree.
+- **Google Calendar**, with the recurrence rule for recurring events;
+- **Outlook.com** and, if enabled, **Office 365**, with the next occurrence;
+- the **`.ics` download** ("Apple Calendar or other").
 
-**Layout → Events (single)**
+The links are hidden for cancelled events and for events without upcoming dates. Use them as a single event component, inside Details, as the `wfe/add-to-calendar` block or as the **Add to Calendar** Elementor widget.
 
-- The position of each component: Summary, Dates, Price, Details, Add to Calendar, Organizers and Locations can each be shown before or after the content, or hidden. Summary is shown before, Details, Organizers and Locations after the content by default.
-- The style (card or plain) of Details, Organizers and Locations, and the default registration button label.
-- The properties of each component, such as which elements the summary and details show (including attendance and the add to calendar links), the number of upcoming dates of recurring events, the date separator, the titles and the zoom level of the locations map.
+### Structured data
 
-**Layout → Events (archives)** — applies to the events archive and to the archives of the event taxonomies.
+`Views\Schema` adds a schema.org [Event](https://schema.org/Event) as JSON-LD to the head of single events. It contains the name, description, URL, image, the start and end of the next (or last) occurrence, `eventStatus`, `eventAttendanceMode`, a `Place` with address and coordinates and/or a `VirtualLocation`, an `Offer` with the price, and the organizers. Recurring events also get an `eventSchedule`.
 
-- Display: the default archive of the theme, an events list with event details, a map or a calendar. A map or calendar can show the list of events below it.
-- Sorting (by event date, newest first, publication date or title) and period (all, upcoming or past events).
-- A link to subscribe to the events in a calendar application.
-- The elements of the events list, the map settings (center, zoom, fit, clustering, filters, height, JSON styles) and the calendar settings (initial view, language, network source).
+There is no output for password protected events, for events without dates, or when structured data is disabled for the `events` post type in the theme options. Change or remove the data with the `wfe_event_schema` filter, for example when an SEO plugin already adds event markup. Currency symbols are converted to ISO 4217 codes through `wfe_currency_symbols`.
 
-**Colors → Events Colors** and **Typography → Events** style the cards, titles, icons, registration buttons, prices and calendar.
+### Multisite syncing
 
-When an Elementor Pro theme builder template is assigned to single events or event archives, the matching settings are not shown, as the template replaces our output.
+A super admin can enable **Enable Multisite Events Syncing** in the event options. The **Advanced** tab of an event then shows, for every other site in the network, a switch to sync the event and a select for the target event on that site.
 
-## Blocks
+- **Sites:** other sites in the network that are not archived, deleted or spam, and where the plugin is active (on the network or on that site). Up to 100 sites (filter `wfe_sync_max_sites`).
+- **Target event:** leave the select empty to create a new event on the first save. The ID of the new event is saved as the target, so later saves update it. A target that no longer exists is replaced by a new event. The select lists up to 500 events (filter `wfe_sync_max_events`): published events, and other events only if the current user can read them.
+- **What is synced:** the title, content, excerpt and status; all `wfe_*` meta of the plugin except the sync settings and the calculated dates, which are calculated again on the target site; the theme meta `waterfall_meta`, `wpcf_singular_css_fields` and `_wp_page_template` (extend with `wfe_sync_meta_keys`); and the featured image and custom map marker. Images are sideloaded to the target site, or an existing attachment with the same name and file size is reused.
+- **What is not synced:** taxonomy terms and the meta of other plugins. Syncing is one-way.
+- **Permissions:** the current user must be able to edit the target event, or create events on the target site.
+- **Trash and delete:** when the source event is trashed, its copies are trashed. When it is deleted permanently, copies that are in the trash are deleted, and other copies are moved to the trash. A trashed copy is restored when its source event is saved again.
 
-Every component is available as a dynamic block in the **Waterfall Events** category, registered by `Views\Blocks`:
+The sync fields only load on the edit screens of events, because they switch to every site. The target fields are available in the REST API, so the block editor can fill in the new target IDs after the first save (`assets/scripts/wfe-admin.ts`).
 
-`wfe/add-to-calendar`, `wfe/calendar`, `wfe/dates`, `wfe/details`, `wfe/events`, `wfe/locations`, `wfe/map`, `wfe/organizers`, `wfe/price`, `wfe/summary`
+A second network option, **Enable Multisite Events Calendar**, lets calendars load events from all public sites in the network (up to 100 sites, filter `wfe_calendar_max_sites`). Both network options are kept when an administrator who is not a super admin saves the theme options (filter `wfe_network_option_keys`).
 
-The block attributes are generated from `Component::get_atts()` and rendered server side with `Component::render_attributes()`, which sanitizes them, as contributors can edit block attributes. The editor interfaces live in `assets/scripts/blocks/{name}/edit.tsx` and show a server side preview. Event components show the current event, unless an event is selected.
+### Cron and stored occurrences
+
+The occurrences of all events are stored in a table per site, `{$wpdb->prefix}wfe_occurrences` (`event_id`, `start_utc`, `end_utc`, `all_day`). The table is updated when an event is saved and is used to sort events by their next occurrence. Filtering on upcoming and past events uses the `wfe_sort_date` and `wfe_end_date` meta.
+
+The daily cron event `wfe_daily` updates the occurrences of recurring events without an end, because their horizon moves with time. It processes 500 events per run (filter `wfe_extend_max_events`), the series with the earliest last occurrence first. The event is scheduled on `init` and removed when the plugin is deactivated, for every site on network deactivation. On sites without traffic or a working WP-Cron, open series are not extended.
+
+### Notices for invalid dates
+
+After an event is saved on its edit screen, the plugin checks the dates and times that it had to ignore:
+
+- times that are not valid `HH:MM` (00:00 to 23:59);
+- an end date before the start date;
+- an end date or times without a start date;
+- a recurrence end date before the start date;
+- days of a multi-day event without a valid date.
+
+The notices are stored for the current user for 10 minutes. The classic editor shows them as an admin notice. The block editor gets them from the REST route [`wfe/v1/date-notices/{id}`](#rest-route) and shows them as warnings.
+
+## Gutenberg blocks
+
+All components are server-rendered blocks in the **Waterfall Events** category, registered by `Views\Blocks`. The block attributes come from `Component::get_atts()` and are sanitized on render, because contributors can edit them. Blocks support wide and full alignment and margin and padding. Event blocks show the current event unless another event is selected. Empty text attributes use the customizer setting.
+
+| Block | Purpose | Main attributes |
+| --- | --- | --- |
+| `wfe/add-to-calendar` | Links to add an event to a calendar. | `post_id`, `label`, `google` (true), `outlook` (true), `office365` (false), `ical` (true) |
+| `wfe/calendar` | Events in a calendar. | `display` (`month`, `week`, `day`, `list`), `locale`, `source` (`local`, `network`), `categories`, `tags` |
+| `wfe/dates` | Dates and times of an event. | `post_id`, `separator`, `summarize`, `upcoming` (1 to 50, default 1), `recurrence`, `status` |
+| `wfe/details` | Event details. | `post_id`, `title`, `titles`, `style` (`card`, `plain`), `dates`, `price`, `categories`, `tags`, `website`, `register`, `register_label`, `attendance`, `calendar`, `upcoming` |
+| `wfe/events` | Events in a list or grid. | `view` (`list`, `grid`), `columns`, `gap`, `number` (1 to 100, default 10), `sort`, `period`, `filter_categories`, `filter_tags`, `pagination`, `none` (text when no events are found), `excerpt`, `location`, `date`, `price`, `categories`, `tags`, `register`, `title_tag`, `image_size`, `image_float`, `image_enlarge`, `appear`, `height` |
+| `wfe/locations` | Locations of an event with a map. | `post_id`, `title`, `style`, `map`, `zoom` (1 to 20, default 12) |
+| `wfe/map` | Events on a map. | `lat`, `lng`, `zoom`, `fit`, `cluster`, `clustersize`, `filter_country`, `filter_categories`, `filter_tags`, `country_label`, `categories_label`, `tags_label`, `categories`, `tags`, `period`, `height`, `styles` (JSON) |
+| `wfe/organizers` | Organizers of an event. | `post_id`, `title`, `style` |
+| `wfe/price` | Price of an event. | `post_id` |
+| `wfe/summary` | Description, registration button and dates. | `post_id`, `description`, `register`, `register_label`, `dates` |
+
+`source: network` only works when the network calendar option is enabled. The block editor shows a preview through `ServerSideRender`, including maps and calendars.
 
 ## Elementor widgets
 
-All widgets appear under the **Waterfall** widget category and extend `Views\Elementor\Widget`, which converts the widget settings into component attributes:
+All widgets are in the **Waterfall** widget category and extend `Views\Elementor\Widget`, which turns widget settings into component attributes.
 
-- **Events Calendar** (`wfe-calendar`), **Events Map** (`wfe-map`) and **Events List** (`wfe-events`), with category, tag and period filters.
-- **Event Dates**, **Add to Calendar**, **Event Price**, **Event Summary**, **Event Details**, **Event Organizers** and **Event Locations** (`wfe-dates`, `wfe-price`, ...), with content and style controls.
+| Widget | Name |
+| --- | --- |
+| Events List | `wfe-events` |
+| Events Calendar | `wfe-calendar` |
+| Events Map | `wfe-map` |
+| Event Summary | `wfe-summary` |
+| Event Dates | `wfe-dates` |
+| Event Details | `wfe-details` |
+| Event Price | `wfe-price` |
+| Event Organizers | `wfe-organizers` |
+| Event Locations | `wfe-locations` |
+| Add to Calendar | `wfe-add-to-calendar` |
 
-The settings of widgets saved with earlier versions keep working. In the Elementor editor, the appear animation of the events list is turned off, because ScrollReveal only reveals posts that exist when the page loads.
+The list, map and calendar widgets can be limited to categories and tags. The list and map widgets can also be limited to a period. All widgets have content and style controls. Settings of widgets saved with earlier versions keep working. In the Elementor editor, the appear animation of the events list is turned off, and an empty widget shows a placeholder.
 
-## Components and templates
+## Settings
 
-Everything the plugin renders goes through `Waterfall_Events\Views\Components\*`, all extending the abstract `Component` class:
+**Waterfall → Event Settings** (theme options page, option `waterfall_options`):
+
+| Setting | Description |
+| --- | --- |
+| Global Currency for Events (`events_currency`) | Currency for events that do not have their own. |
+| Cluster Icons Custom Path (`events_cluster_icon_path`) | URL of a folder with custom cluster icons named `m1.png` to `m5.png`. Defaults to the icons in `assets/img/`. |
+| Date Format for Events (`events_date_format`) | Such as `j F Y`. Empty uses the date format of the site. |
+| Time Format for Events (`events_time_format`) | Such as `H:i`. Empty uses the time format of the site. |
+| Enable Multisite Events Syncing (`events_enable_syncing`) | Multisite, super admins only. See [Multisite syncing](#multisite-syncing). |
+| Enable Multisite Events Calendar (`events_calendar_multisite_source`) | Multisite, super admins only. Lets calendars load events from all sites. |
+
+The Google Maps API key is under **Waterfall → General**.
+
+**Customizer** (`config/customizer.php`). The events sections appear when `events` is one of the *Customizer Post Types* in the theme options, which is the default.
+
+- **Layout → Events:** position of each component, style of Details, Organizers and Locations (card or plain), registration button label, the elements of the summary and details, date separator, summarizing multi-day events, the number of upcoming dates of recurring events, the recurrence description, the add-to-calendar label, the titles of details, organizers and locations, and the locations map and its zoom level.
+- **Layout → Events Archives:** see [Event archives](#event-archives).
+- **Colors → Events Colors:** card background and border, organizer and location background, component and detail titles, icons, registration button, status label, price, and calendar events, buttons and current day.
+- **Typography → Events:** summary description, component titles, detail/organizer/location titles, dates and price.
+
+All defaults are defined in `wfe_get_layout_defaults()` (filter `wfe_layout_defaults`), which the customizer and the front-end both use.
+
+## Developers
+
+### Filters
+
+| Filter | Parameters | Description |
+| --- | --- | --- |
+| `wfe_language_path` | `$path` | Path for `load_plugin_textdomain()`. |
+| `waterfall_events_configurations` | `$configurations` | The configuration passed to the theme. Only the keys `register`, `options`, `enqueue` and `elementor` are used. |
+| `wfe_layout_defaults` | `$defaults` | Defaults of all customizer settings. |
+| `wfe_components_template_{name}` | `$path` | Absolute path of a component template. |
+| `wfe_components_props_{name}` | `$props`, `$params` | Variables passed to a component template. |
+| `wfe_single_components` | `$components`, `$position` | Components rendered on single events, in order. |
+| `wfe_single_component_params` | `$params`, `$component` | Parameters of a component on single events. |
+| `wfe_archive_map_params` | `$params` | Parameters of the map on archives. |
+| `wfe_archive_calendar_params` | `$params` | Parameters of the calendar on archives. |
+| `wfe_block_settings` | `$settings`, `$name` | Settings of a block before `register_block_type()`. |
+| `wfe_map_query_args` / `wfe_calendar_query_args` | `$args`, `$params` | Query arguments for the events of a map or calendar. |
+| `wfe_map_max_events` / `wfe_calendar_max_events` | `$number` | Maximum events on a map or calendar. Default 1000. |
+| `wfe_calendar_max_sites` | `$number` | Maximum sites for the network calendar. Default 100. |
+| `wfe_calendar_recurring_lookback` | `$seconds` | How far back calendars show occurrences of recurring events. Default one year. |
+| `wfe_recurrence_horizon` | `$seconds`, `$event_id` | How far ahead occurrences are calculated. Default two years. |
+| `wfe_max_occurrences` | `$number`, `$event_id` | Maximum occurrences per event. Default 1000. |
+| `wfe_recurrence_description` | `$description`, `$schedule` | Text that describes how an event repeats. |
+| `wfe_extend_max_events` | `$number` | Open series processed per `wfe_daily` run. Default 500. |
+| `wfe_event_schema` | `$schema`, `$event_id` | Schema of a single event. Return an empty value to disable it. |
+| `wfe_currency_symbols` | `$symbols` | Currency symbols mapped to ISO 4217 codes for the schema. |
+| `wfe_free_price_label` | `$label`, `$event_id` | Label for a price of 0. Default *Free*. |
+| `wfe_ical_max_events` | `$number` | Maximum events in a feed. Default 500. |
+| `wfe_ical_feed_args` | `$args`, `$term` | Query arguments of a feed. `$term` is `null` for the feed of all events. |
+| `wfe_ical_cache_time` | `$seconds` | Cache lifetime of feeds. Default one hour. |
+| `wfe_ical_maintenance_mode` | `$active` | Whether iCalendar files are withheld because Elementor's maintenance mode applies to the visitor. |
+| `wfe_sync_max_sites` | `$number` | Maximum sites in the sync settings. Default 100. |
+| `wfe_sync_max_events` | `$number` | Maximum events in the target select. Default 500. |
+| `wfe_sync_meta_keys` | `$keys`, `$event_id` | Meta keys besides `wfe_*` that are copied to synced events. |
+| `wfe_network_option_keys` | `$keys` | Network options kept when a user who is not a super admin saves the theme options. |
+
+`{name}` is the lowercase class name of the component: `add_to_calendar`, `calendar`, `dates`, `details`, `events`, `locations`, `map`, `organizers`, `price` or `summary`.
+
+### Actions
+
+| Action | Parameters | Description |
+| --- | --- | --- |
+| `wfe_archive_display` | `$molecule` | Renders the map or calendar that replaces the posts of an archive. |
+| `wfe_daily` | | Daily cron event that extends recurring events without an end. |
+
+### REST route
+
+`GET /wp-json/wfe/v1/date-notices/{id}` returns `{ "notices": [ ... ] }` with the date notices of the last save of event `{id}` by the current user, and then deletes them. The user must be able to edit the event.
+
+### Utility functions
+
+Defined in `functions/utilities.php`:
+
+| Function | Returns |
+| --- | --- |
+| `wfe_get_data( $type, $keys )` | Theme data (`options`, `layout` or `customizer`). Uses `wf_get_data()` of the theme if available. |
+| `wfe_get_layout( $key )` | Customizer layout values including the plugin defaults. |
+| `wfe_get_layout_defaults( $key )` | Defaults of the customizer settings. |
+| `wfe_get_taxonomies()` | The four event taxonomies. |
+| `wfe_get_date_format()` / `wfe_get_time_format()` | Date and time format for events. |
+| `wfe_get_event_timestamps( $id )` | `['start' => …, 'end' => …]`: start of the first and end of the last occurrence, as UTC timestamps. |
+| `wfe_get_event_status( $id )` / `wfe_get_status_options()` | Status of an event, and all statuses. |
+| `wfe_get_event_attendance( $id )` / `wfe_get_attendance_options()` | Attendance mode of an event, and all modes. |
+| `wfe_get_event_locations( $id )` | Locations of an event: its custom location, or its location terms. |
+| `wfe_get_event_description( $id )` | Short description without HTML, falling back to the excerpt. |
+| `wfe_get_ical_url( $id, $term )` | URL of the iCalendar file of an event, or of the feed of all events or a term. |
+| `wfe_get_sort_options()` / `wfe_get_period_options()` | Sorting and period options. |
+
+Other helpers: `wfe_add_sort_query_args( $args, $sort )` and `wfe_add_period_query_args( $args, $period )` add sorting and period filtering to `WP_Query` arguments. Sorting by event date uses the occurrences table: you can also add `'wfe_event_order' => 'ASC'` (or `'DESC'`) to a query yourself. `wfe_format_time()`, `wfe_format_location_line()`, `wfe_parse_id_list()`, `wfe_network_source_enabled()`, `wfe_is_event_edit_request()` and `wfe_json()` are used internally.
+
+### Components and template overrides
+
+Everything is rendered by classes in `Waterfall_Events\Views\Components`, which extend `Component`:
 
 ```php
 use Waterfall_Events\Views\Components as Components;
 
-// Render a component from (untrusted) attributes, as blocks and widgets do
-echo Components\Dates::render_attributes( ['post_id' => get_the_ID(), 'separator' => '—'] );
+// From untrusted attributes, as blocks and widgets do: sanitized first
+echo Components\Dates::render_attributes( ['post_id' => get_the_ID(), 'separator' => '–'] );
 
-// Or use the parameters directly and capture its markup
+// From parameters, returning the markup
 $summary = new Components\Summary( ['post_id' => get_the_ID()] );
 $markup  = $summary->render( false );
 ```
 
-| Component | Renders |
-| --- | --- |
-| `Summary` | Description, registration button and a nested `Dates` component. |
-| `Dates` | Status, formatted start/end dates and times, collapsing multi-day events to first and last day when summarised. Recurring events show their upcoming occurrences and how they repeat. |
-| `Details` | A card with dates, attendance, price, categories, tags, website, registration link and add to calendar links. |
-| `Add_To_Calendar` | Links to add the event to Google Calendar, Outlook, Office 365 or another calendar application. |
-| `Price` | Currency and amount. |
-| `Organizers` | `events_organizer` terms with their contact details. |
-| `Locations` | Addresses plus an embedded map. |
-| `Map` | Map canvas with optional filter selects. |
-| `Calendar` | Mount point for FullCalendar. |
-| `Events` | Delegates to the theme's `posts` molecule. |
-
-Event components render nothing for password protected events until the password is entered.
-
-`Component::render()` resolves `templates/components/{name}.php`, extracts `$props` into local variables and includes the file. On single events, `Views\Single_Events` renders the components on `components_content_before` and `components_content_after`, according to the positions in the customizer. Those hooks are fired by the WP-Components `content` atom for both the content and the excerpt type, so they also run for every event nested inside the page, such as the related events. The class therefore only renders when the global post matches `get_queried_object_id()`, and when `wfe_disable_components` is not set on that event.
-
-### Overriding a template
-
-There is **no** `locate_template()` lookup, so dropping files into your theme has no effect. Override the path with a filter instead:
+Templates are in `templates/components/{name}.php`. The plugin does **not** look for templates in the theme. Override a template with a filter:
 
 ```php
-add_filter( 'wfe_components_template_dates', function( $template ) {
+add_filter( 'wfe_components_template_dates', function( $path ) {
     return get_stylesheet_directory() . '/waterfall-events/dates.php';
 } );
 
@@ -238,96 +415,29 @@ add_filter( 'wfe_components_props_dates', function( $props, $params ) {
 }, 10, 2 );
 ```
 
-## Multisite
+### Stored data
 
-When `events_enable_syncing` is on, each event gets a per-site switch (`wfe_event_sync_<blog_id>`) and a target selector (`wfe_event_sync_target_<blog_id>`). On save, `Controllers\Events::save_event()` copies the event to each selected site, if the user can edit events there: post content, the meta of this plugin (`wfe_*`) and of the theme (`waterfall_meta`, `wpcf_singular_css_fields`, `_wp_page_template`, extendable with `wfe_sync_meta_keys`), the featured image and the custom marker image are sideloaded, and the created post ID is written back so subsequent saves update rather than duplicate. A target that no longer exists is replaced by a new event. Only sites where the plugin is active are offered, and the target selector only lists events that are published or readable by the current user. When the source event is trashed, its copies are trashed too; when it is deleted permanently, trashed copies are deleted and other copies are trashed. Copies are restored from the trash when the source is saved again. The sync fields only load on the screens that edit events, as they switch to every site.
+- Options: `wfe_rewrite_version`, `wfe_dates_version`, `wfe_dates_cursor`, `wfe_db_version` and `wfe_ical_cache_version`.
+- The table `{$wpdb->prefix}wfe_occurrences` for each site.
+- Transients for feeds (`wfe_ical_*`) and date notices (`wfe_date_notices_*`).
 
-Syncing is one-way, and **taxonomy terms are not copied**. The target ID is exposed through the REST API so the block editor script can back-fill it after the first save.
-
-## Hook reference
-
-| Hook | Type | Description |
-| --- | --- | --- |
-| `wfe_language_path` | filter | Path passed to `load_plugin_textdomain`. |
-| `waterfall_events_configurations` | filter | The full configuration array before it is injected into the theme. Only the keys `register`, `options`, `enqueue` and `elementor` are honoured. |
-| `wfe_layout_defaults` | filter | The defaults of all customizer settings. |
-| `wfe_components_template_{name}` | filter | Absolute path to a component template. |
-| `wfe_components_props_{name}` | filter | The props passed to a component template, with the parameters as second argument. |
-| `wfe_single_components` | filter | The components rendered on single events and their positions. |
-| `wfe_single_component_params` | filter | The parameters of a component on single events. |
-| `wfe_archive_map_params` / `wfe_archive_calendar_params` | filter | The parameters of the map and calendar on archives. |
-| `wfe_archive_display` | action | Renders the map or calendar in archives. |
-| `wfe_block_settings` | filter | The settings of a block before it is registered. |
-| `wfe_map_query_args` / `wfe_calendar_query_args` | filter | The query arguments for the events on a map or calendar. |
-| `wfe_map_max_events` / `wfe_calendar_max_events` / `wfe_calendar_max_sites` | filter | Limits for the number of events and sites that are loaded. |
-| `wfe_sync_max_sites` / `wfe_sync_max_events` | filter | Limits for the sites and target events in the multisite sync settings. |
-| `wfe_recurrence_horizon` | filter | How far ahead occurrences are calculated, in seconds. Default two years. Receives the event ID. |
-| `wfe_max_occurrences` | filter | The maximum number of occurrences of an event, default 1000. Receives the event ID. |
-| `wfe_recurrence_description` | filter | The description of how an event repeats. |
-| `wfe_extend_max_events` | filter | The number of open-ended series that the daily cron extends. |
-| `wfe_calendar_recurring_lookback` | filter | How far back occurrences of recurring events are shown in calendars, default a year. |
-| `wfe_event_schema` | filter | The schema of a single event, with the event ID. Return an empty value to disable it. |
-| `wfe_currency_symbols` | filter | The mapping of currency symbols to ISO 4217 codes for the schema. |
-| `wfe_ical_max_events` / `wfe_ical_feed_args` | filter | The number of events and the query arguments of iCalendar feeds. |
-| `wfe_ical_cache_time` | filter | How long iCalendar feeds are cached, in seconds. Default an hour. Cached feeds are invalidated when an event or one of its terms changes. |
-| `wfe_ical_maintenance_mode` | filter | Whether iCalendar files are withheld because Elementor's maintenance or coming soon mode applies to the visitor. |
-| `wfe_free_price_label` | filter | The label shown for a price of 0, default "Free". Receives the event ID. |
-| `wfe_sync_meta_keys` | filter | Meta keys besides `wfe_*` that are copied to synchronized events. Receives the event ID. |
-| `wfe_network_option_keys` | filter | The network options that are preserved when a user who is not a super admin saves the theme options. |
-| `wfe_daily` | action | Cron event that extends recurring events without an end. |
-
-`{name}` is the lowercased component name: `add_to_calendar`, `calendar`, `dates`, `details`, `events`, `locations`, `map`, `organizers`, `price`, `summary`.
-
-## Architecture
-
-```
-waterfall-events.php        Autoloader, boots Plugin on plugins_loaded
-functions/utilities.php     Helpers for layout settings, dates, queries and formats
-classes/
-  class-plugin.php          Singleton, detects the theme and injects configurations on after_setup_theme @5
-  class-base.php            Abstract declarative action/filter registration
-  controllers/              Event dates, occurrences table, iCalendar endpoints and multisite syncing
-  models/                   Schedule (dates, recurrence, timezones) and the iCalendar builder
-  views/                    Single and archive output, schema, blocks, components, Elementor widgets
-config/                     Configuration arrays consumed by the theme
-templates/components/       Component markup
-templates/archive/          Wrapper for maps and calendars on archives
-assets/
-  scripts/                  TypeScript sources (bundled by esbuild)
-  less/                     LESS sources (compiled by esbuild)
-  js/, css/                 Build output, committed so the plugin runs without a build step
-  vendor/                   Vendored FullCalendar and MarkerClustererPlus
-```
-
-`Plugin::setup()` runs on `after_setup_theme` at priority **5**, deliberately before the theme's own `execute_configuration()` at priority 10, so the plugin's post types, fields and assets are merged in before anything is registered.
-
-Class loading uses a custom `spl_autoload_register` (no Composer autoloader): `Waterfall_Events\Views\Components\Calendar` maps to `classes/views/components/class-calendar.php`, and `MakeitWorkPress\<Package>\<Class>` maps to `vendor/makeitworkpress/<package>/src/<Class>.php`.
-
-### Theme detection
-
-The plugin checks for the Waterfall theme on `after_setup_theme`, when the theme has loaded, by looking for the `Waterfall` class. It does not use `wp_get_theme()`, which describes the stylesheet (child theme) and returns a theme without a template if the stylesheet directory is missing. That happened on multisite sites whose `stylesheet` option pointed to a renamed child theme: WordPress still loaded the parent theme, but the plugin disabled itself. Without the theme, the plugin stays dormant and shows a notice to administrators.
+The plugin has no uninstall routine, so this data stays when the plugin is deleted.
 
 ### Constants
 
-- `WFE_VERSION` — read from the `Version` header of `waterfall-events.php`, also used as the rewrite rules marker
-- `WFE_PATH` — plugin directory path
-- `WFE_URI` — plugin directory URL
-
-### Rewrite rules
-
-The post type and taxonomies are registered on `init` by the theme, which is well after `register_activation_hook` runs. Activating therefore only deletes the `wfe_rewrite_version` option, and `Plugin::maybe_flush_rewrite_rules()` performs the actual flush on `wp_loaded` once `events` exists. Because the stored version is the marker, this happens at most once per site per plugin version, covers every site of a network wide activation, and re-runs automatically when an update changes one of the rewrite slugs.
-
-The `events` post type is hierarchical, which adds a catch-all rule for (child) events under `events/`. `Plugin::prioritize_taxonomy_rules()` moves the rules of the category, tag, location and organizer archives in front of the post type rules, so these archives and their feeds resolve.
+- `WFE_VERSION`: read from the `Version` header of `waterfall-events.php`.
+- `WFE_PATH`: plugin directory path.
+- `WFE_URI`: plugin directory URL.
 
 ## Development
 
-The front-end is written in TypeScript and LESS, and bundled with [esbuild](https://esbuild.github.io/).
+The front-end is written in TypeScript and LESS and bundled with [esbuild](https://esbuild.github.io/) (`esbuild.mjs`).
 
 ```sh
 npm install
-npm run build        # bundle TypeScript and LESS, minified, without source maps
-npm run watch        # rebuild on change, unminified with source maps
-npm run type-check   # tsc --noEmit, esbuild itself does not type-check
+npm run build        # minified, without source maps
+npm run watch        # rebuilds on change, unminified with source maps
+npm run type-check   # tsc --noEmit (esbuild does not type-check)
 ```
 
 | Source | Output |
@@ -337,42 +447,56 @@ npm run type-check   # tsc --noEmit, esbuild itself does not type-check
 | `assets/less/waterfall-events.less` | `assets/css/waterfall-events.min.css` |
 | `assets/scripts/blocks/{name}/edit.tsx` | `assets/js/blocks/wfe-{name}-edit.min.js` |
 
-Block scripts are generated from a virtual entry that registers the block as `wfe/{name}`, as in WP Components. JSX compiles to `wp.element.createElement` and WordPress packages are used through the `wp` globals.
+Block scripts are built from a generated entry that registers each block as `wfe/{name}`. JSX compiles to `wp.element.createElement`, and WordPress packages are used through the `wp` global. The build output is committed, so the plugin works without a build step. When you change `Views\Components\Map::get_config()` or the configuration in `Views\Components\Calendar`, update `assets/scripts/types.ts` too.
 
-The build is defined in `esbuild.mjs`, which registers a small esbuild plugin that hands `.less` entry points to the `less` compiler so all `@import` directives are resolved in one place and partials are tracked in watch mode.
+PHP dependencies (only `makeitworkpress/wp-updater`) are installed with `composer install` and committed in `vendor/`. They are loaded by the plugin's own autoloader, not by Composer's.
 
-### Script layout
+### Folder structure
 
 ```
-assets/scripts/
-  waterfall-events.ts       Front-end entry point, initializes maps and calendars, also in Elementor and block previews
-  wfe-admin.ts              Block editor entry point, back-fills the multisite sync fields
-  globals.d.ts              Ambient declarations for wfe, FullCalendar, MarkerClusterer, wp, jQuery, elementorFrontend
-  types.ts                  Shapes of the configurations in the data-wfe-config attributes
-  utils.ts                  ready(), readConfig(), claimElements(), escapeHtml(), safeUrl()
-  modules/
-    calendar.ts             FullCalendar setup
-    map.ts                  Google Maps setup, markers, escaped info windows, clustering, filtering
-  editor/                   Shared block editor components (BlockWrapper, Preview, controls, data)
-  blocks/{name}/edit.tsx    Block editor interfaces
+waterfall-events.php        Plugin header, autoloader, constants, activation and deactivation hooks
+functions/utilities.php     Helper functions (wfe_*)
+classes/
+  class-plugin.php          Boots the plugin, checks for the theme, adds the configurations (after_setup_theme, priority 5)
+  class-base.php            Base class that registers actions and filters
+  controllers/              Event dates and multisite syncing, the occurrences table and cron, iCalendar files
+  models/                   Schedule (dates, recurrence, timezones) and the iCalendar builder
+  views/                    Single events, archives, schema, blocks
+    components/             The components
+    elementor/              The Elementor widgets
+config/                     Post type, fields, options and customizer configurations for the theme
+templates/components/       Component templates
+templates/archive/          Wrapper for the map or calendar on archives
+assets/
+  scripts/                  TypeScript sources: front-end, block editor, blocks
+  less/                     LESS sources
+  js/, css/                 Build output
+  vendor/                   FullCalendar and MarkerClusterer
+  img/                      Default cluster icons
+vendor/                     Composer dependencies
 ```
 
-`types.ts` mirrors `Views\Components\Map::get_config()` and the configuration in `Views\Components\Calendar::format()`. When you change those, update the interfaces alongside them.
+## Changelog
 
-Type definitions for the Google Maps JavaScript API come from `@types/google.maps`. The other runtime globals are enqueued separately by WordPress or the theme and are only described in `globals.d.ts`.
+**0.1.10**
 
-PHP dependencies come from Composer, but are loaded by the plugin's own autoloader:
+- Gutenberg blocks and Elementor widgets for all components, including the new Add to Calendar component.
+- Customizer settings for single events (position, content and style of each component) and archives (list, map or calendar display, sorting, period, subscribe link).
+- Recurring events with interval, end date or count, and skipped dates, stored in an occurrences table and extended by a daily cron.
+- Event timezone, status (cancelled, postponed, rescheduled) and online, offline or mixed attendance.
+- schema.org Event data, iCalendar downloads and cached feeds. Feeds respect the maintenance mode of Elementor.
+- A price of 0 is shown as *Free*.
+- Notices for invalid dates and times after saving, also in the block editor.
+- Multisite syncing only to sites where the plugin is active, copies only event and theme meta, and trashes or deletes copies together with the source event. Network settings are kept when a site administrator saves the options.
+- Fixes: 404s on taxonomy archives, events without content not showing their details, custom locations without coordinates, the theme check on multisite sites with a missing child theme, and the daily cron on network deactivation.
 
-```sh
-composer install
-```
+**0.1.9**
 
-## Caveats
+- Rewrite rules are flushed automatically after activation.
+- The version is read from the plugin header.
+- Event components are no longer repeated under nested events, such as related events.
+- The plugin stays inactive with a notice when the theme is missing. The front-end scripts were moved to TypeScript.
 
-- **The map needs a Google Maps API key** on the theme options page, otherwise the map canvas renders empty and the admin address autocomplete does not work.
-- Maps and calendars load up to 1000 events (filterable) and inline them into the page. This does not scale to very large event archives.
-- Map filtering happens entirely client-side on the already-loaded marker set; no AJAX request is involved.
-- Dates are still stored by the theme's datepicker as midnight in the browser of the editor. The plugin recovers the right date for editors in the timezone of the site or the event, and for any editor between UTC−12 and UTC+12, see [Timezones](#timezones). Changing the storage itself requires a change to the datepicker of `wp-custom-fields`.
-- Multi-day events cannot repeat.
-- Recurring events are calculated up to two years ahead; series without an end are extended daily by WP-Cron, so a site without traffic or cron does not extend them.
-- The occurrences table is not removed when the plugin is deleted.
+## About
+
+Maintained by [Make it WorkPress](https://makeitwork.press).

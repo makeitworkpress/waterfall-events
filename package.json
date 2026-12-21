@@ -3,7 +3,7 @@
     "name": "waterfall-events",
     "version": "1.0.0",
     "private": true,
-    "author": "Michiel Tramper",
+    "author": "Make it WorkPress",
     "description": "The Waterfall Events plugin upgrades your Waterfall WordPress theme with event capabilities.",
     "devDependencies": {
         "@types/google.maps": "^3.58.1",
