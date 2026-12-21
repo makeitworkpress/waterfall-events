@@ -130,7 +130,7 @@ class Schema extends \Waterfall_Events\Base {
         if( $cost !== '' && is_numeric($cost) ) {
 
             $currency = (string) get_post_meta( $id, 'wfe_currency', true );
-            $currency = $currency ? $currency : (string) wfe_get_data( 'options', 'events_currency' );
+            $currency = $currency ? $currency : (string) wf_get_data( 'options', 'events_currency' );
 
             $schema['offers'] = array_filter( [
                 '@type'         => 'Offer',

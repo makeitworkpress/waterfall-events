@@ -101,7 +101,7 @@ class Events extends \Waterfall_Events\Base {
      * @return bool
      */
     public static function syncing_enabled() {
-        return is_multisite() && (bool) wfe_get_data( 'options', 'events_enable_syncing' );
+        return is_multisite() && (bool) wf_get_data( 'options', 'events_enable_syncing' );
     }
 
     /**

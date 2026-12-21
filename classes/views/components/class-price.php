@@ -65,7 +65,7 @@ class Price extends Component {
         }
 
         $this->props = [
-            'currency'  => $currency ? $currency : (string) wfe_get_data('options', 'events_currency'),
+            'currency'  => $currency ? $currency : (string) wf_get_data('options', 'events_currency'),
             'price'     => is_numeric($price) ? number_format_i18n( (float) $price, floor((float) $price) == (float) $price ? 0 : 2 ) : (string) $price
         ];
 

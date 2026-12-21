@@ -97,7 +97,7 @@ class Map extends Component {
             'categories'    => [],      // Only show events in these categories (term ids)
             'center'        => ['lat' => 52.090736, 'lng' => 5.121420],
             'cluster'       => false,   // Whether to cluster markers or not
-            'clusterip'     => (string) wfe_get_data('options', 'events_cluster_icon_path'), // Path to the custom cluster icons including trailing slash; icons should be named m1.png, m2.png, m3.png, m4.png, m5.png respectively and have similar sizes
+            'clusterip'     => (string) wf_get_data('options', 'events_cluster_icon_path'), // Path to the custom cluster icons including trailing slash; icons should be named m1.png, m2.png, m3.png, m4.png, m5.png respectively and have similar sizes
             'clustersize'   => 60,      // The grid size of clusters. The lower, the later markers get clustered.
             'fit'           => false,   // Fits map to markers by default
             'filters'       => ['country' => __('All countries', 'wfe')], // categories, country, tags

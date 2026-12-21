@@ -7,6 +7,7 @@ defined( 'ABSPATH' ) or die( 'Go eat veggies!' );
 /**
  * Retrieves data saved through the Waterfall theme, such as the theme options or the customizer layout.
  * Uses wf_get_data from the theme if it is available, and falls back to the stored values otherwise.
+ * The plugin itself calls wf_get_data directly, as it only runs with the theme. This function is kept for extensions.
  *
  * @param string        $type The type of data, such as options, layout or customizer
  * @param string|array  $keys A single key, multiple keys or nothing to retrieve all data of the type
@@ -164,7 +165,7 @@ function wfe_parse_layout( $layout ) {
 function wfe_get_layout( $key = '' ) {
 
     // The customizer previews changed values through the theme mod filters, which are only added on wp_loaded
-    $layout = wfe_parse_layout( is_customize_preview() ? get_theme_mod('waterfall_layout') : wfe_get_data('layout') );
+    $layout = wfe_parse_layout( is_customize_preview() ? get_theme_mod('waterfall_layout') : wf_get_data('layout') );
 
     if( $key ) {
         return array_key_exists($key, $layout) ? $layout[$key] : null;
@@ -244,7 +245,7 @@ function wfe_format_time( $time ) {
         return '';
     }
 
-    $format = wfe_get_data('options', 'events_time_format');
+    $format = wf_get_data('options', 'events_time_format');
     $format = $format ? $format : get_option('time_format');
 
     // The time is formatted without any timezone conversion, as it is a wall clock time
@@ -259,7 +260,7 @@ function wfe_format_time( $time ) {
  */
 function wfe_get_date_format() {
 
-    $format = wfe_get_data('options', 'events_date_format');
+    $format = wf_get_data('options', 'events_date_format');
 
     return $format ? $format : get_option('date_format');
 
@@ -272,7 +273,7 @@ function wfe_get_date_format() {
  */
 function wfe_get_time_format() {
 
-    $format = wfe_get_data('options', 'events_time_format');
+    $format = wf_get_data('options', 'events_time_format');
 
     return $format ? $format : get_option('time_format');
 
@@ -398,7 +399,7 @@ function wfe_get_period_options() {
  * @return bool
  */
 function wfe_network_source_enabled() {
-    return is_multisite() && (bool) wfe_get_data( 'options', 'events_calendar_multisite_source' );
+    return is_multisite() && (bool) wf_get_data( 'options', 'events_calendar_multisite_source' );
 }
 
 /**

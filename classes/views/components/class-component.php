@@ -59,7 +59,7 @@ abstract class Component {
     public function __construct( $params = [], $format = true, $render = false ) {
 
         $this->layout   = wfe_get_layout();
-        $this->options  = (array) wfe_get_data('options');
+        $this->options  = (array) wf_get_data('options');
         $this->params   = is_array($params) ? $params : [];
 
         $this->initialize();
