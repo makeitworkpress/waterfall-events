@@ -465,6 +465,7 @@ classes/
     components/             The components
     elementor/              The Elementor widgets
 config/                     Post type, fields, options and customizer configurations for the theme
+languages/                  Translation template (wfe.pot)
 templates/components/       Component templates
 templates/archive/          Wrapper for the map or calendar on archives
 assets/

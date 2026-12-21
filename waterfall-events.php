@@ -9,6 +9,7 @@ Author URI:   https://makeitwork.press/
 License:      GPL3
 License URI:  https://www.gnu.org/licenses/gpl-3.0.html
 Text Domain:  wfe
+Domain Path:  /languages
 Requires PHP: 8.1
 */
 

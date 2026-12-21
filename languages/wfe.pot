@@ -1,0 +1,2348 @@
+# Translation template for waterfall-events.
+# Copyright (C) 2026 Make it WorkPress
+# This file is distributed under the same license as the waterfall-events package.
+# Make it WorkPress
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: waterfall-events\n"
+"Report-Msgid-Bugs-To: https://github.com/makeitworkpress/waterfall-events/"
+"issues\n"
+"POT-Creation-Date: 2026-12-21 10:37+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: classes/class-plugin.php:122
+msgid ""
+"The Waterfall theme is not present or activated. The Waterfall Events plugin "
+"requires the Waterfall theme (or a child theme of it) to function."
+msgstr ""
+
+#: classes/controllers/class-events.php:325
+#, php-format
+msgid "Day %d has no valid date and has been ignored."
+msgstr ""
+
+#: classes/controllers/class-events.php:330
+#: classes/controllers/class-events.php:346
+msgid "start time"
+msgstr ""
+
+#: classes/controllers/class-events.php:330
+#: classes/controllers/class-events.php:346
+msgid "end time"
+msgstr ""
+
+#: classes/controllers/class-events.php:333
+#, php-format
+msgid ""
+"The %2$s \"%3$s\" of day %1$d is not a valid time (HH:MM, 00:00 to 23:59) "
+"and has been ignored."
+msgstr ""
+
+#: classes/controllers/class-events.php:350
+#, php-format
+msgid ""
+"The %1$s \"%2$s\" is not a valid time (HH:MM, 00:00 to 23:59) and has been "
+"ignored."
+msgstr ""
+
+#: classes/controllers/class-events.php:356
+msgid "The event has no start date, so its end date and times are ignored."
+msgstr ""
+
+#: classes/controllers/class-events.php:362
+msgid "The end date is before the start date and has been ignored."
+msgstr ""
+
+#: classes/controllers/class-events.php:370
+msgid ""
+"The date on which the repetition ends is before the start date, so the event "
+"takes place only once."
+msgstr ""
+
+#: classes/controllers/class-events.php:476
+msgid "Some dates or times of this event have been ignored:"
+msgstr ""
+
+#: classes/controllers/class-ical.php:200
+#: classes/views/elementor/class-map.php:107 config/customizer.php:426
+#: config/general.php:35
+msgid "Events"
+msgstr ""
+
+#: classes/models/class-schedule.php:758
+msgid "Every day"
+msgstr ""
+
+#: classes/models/class-schedule.php:758
+#, php-format
+msgid "Every %d day"
+msgid_plural "Every %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: classes/models/class-schedule.php:761
+msgid "Every week"
+msgstr ""
+
+#: classes/models/class-schedule.php:761
+#, php-format
+msgid "Every %d week"
+msgid_plural "Every %d weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: classes/models/class-schedule.php:763 classes/models/class-schedule.php:785
+#, php-format
+msgid "on %s"
+msgstr ""
+
+#: classes/models/class-schedule.php:766
+msgid "Every month"
+msgstr ""
+
+#: classes/models/class-schedule.php:766
+#, php-format
+msgid "Every %d month"
+msgid_plural "Every %d months"
+msgstr[0] ""
+msgstr[1] ""
+
+#: classes/models/class-schedule.php:769
+#, php-format
+msgid "on day %d"
+msgstr ""
+
+#: classes/models/class-schedule.php:772
+msgid "last"
+msgstr ""
+
+#: classes/models/class-schedule.php:773
+msgid "first"
+msgstr ""
+
+#: classes/models/class-schedule.php:774
+msgid "second"
+msgstr ""
+
+#: classes/models/class-schedule.php:775
+msgid "third"
+msgstr ""
+
+#: classes/models/class-schedule.php:776
+msgid "fourth"
+msgstr ""
+
+#: classes/models/class-schedule.php:779
+#, php-format
+msgid "on the %1$s %2$s"
+msgstr ""
+
+#: classes/models/class-schedule.php:783
+msgid "Every year"
+msgstr ""
+
+#: classes/models/class-schedule.php:783
+#, php-format
+msgid "Every %d year"
+msgid_plural "Every %d years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: classes/models/class-schedule.php:785
+msgctxt "Date of yearly events"
+msgid "F j"
+msgstr ""
+
+#: classes/models/class-schedule.php:790
+#, php-format
+msgid "until %s"
+msgstr ""
+
+#: classes/models/class-schedule.php:792
+#, php-format
+msgid "%d time"
+msgid_plural "%d times"
+msgstr[0] ""
+msgstr[1] ""
+
+#: classes/views/class-archive-events.php:212
+msgid "Subscribe to these events in your calendar"
+msgstr ""
+
+#: classes/views/class-archive-events.php:213
+msgid "Download (.ics)"
+msgstr ""
+
+#: classes/views/class-archive-events.php:276
+msgid "No events with a location are found."
+msgstr ""
+
+#: classes/views/class-blocks.php:65
+msgid "Waterfall Events"
+msgstr ""
+
+#: classes/views/components/class-add-to-calendar.php:95
+#: classes/views/elementor/class-add-to-calendar.php:43
+msgid "Google Calendar"
+msgstr ""
+
+#: classes/views/components/class-add-to-calendar.php:99
+#: classes/views/elementor/class-add-to-calendar.php:44
+msgid "Outlook.com"
+msgstr ""
+
+#: classes/views/components/class-add-to-calendar.php:103
+#: classes/views/elementor/class-add-to-calendar.php:45
+msgid "Office 365"
+msgstr ""
+
+#: classes/views/components/class-add-to-calendar.php:107
+#: classes/views/elementor/class-add-to-calendar.php:46
+msgid "Apple Calendar or other (.ics)"
+msgstr ""
+
+#: classes/views/components/class-add-to-calendar.php:115
+#: functions/utilities.php:90
+msgid "Add to calendar"
+msgstr ""
+
+#: classes/views/components/class-calendar.php:176
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: classes/views/components/class-component.php:367 functions/utilities.php:82
+msgid "Register"
+msgstr ""
+
+#: classes/views/components/class-details.php:70 config/meta.php:166
+msgid "Attendance"
+msgstr ""
+
+#: classes/views/components/class-details.php:72
+#: classes/views/elementor/class-add-to-calendar.php:23
+#: classes/views/elementor/class-add-to-calendar.php:39
+#: classes/views/elementor/class-add-to-calendar.php:50
+#: config/customizer.php:45
+msgid "Add to Calendar"
+msgstr ""
+
+#: classes/views/components/class-details.php:74
+msgid "Event Category"
+msgstr ""
+
+#: classes/views/components/class-details.php:77
+msgid "Event Date"
+msgstr ""
+
+#: classes/views/components/class-details.php:80
+#: classes/views/elementor/class-price.php:23
+msgid "Event Price"
+msgstr ""
+
+#: classes/views/components/class-details.php:83
+msgid "Event Registration"
+msgstr ""
+
+#: classes/views/components/class-details.php:85
+msgid "Event Tags"
+msgstr ""
+
+#: classes/views/components/class-details.php:90 config/meta.php:203
+msgid "Event Website"
+msgstr ""
+
+#: classes/views/components/class-details.php:214
+msgid "Online event"
+msgstr ""
+
+#: classes/views/components/class-details.php:214 functions/utilities.php:481
+msgid "Online and on location"
+msgstr ""
+
+#: classes/views/components/class-details.php:219
+msgid "Join online"
+msgstr ""
+
+#: classes/views/components/class-events.php:142
+msgid "No events are found"
+msgstr ""
+
+#: classes/views/components/class-map.php:88
+#: classes/views/components/class-map.php:103
+msgid "All countries"
+msgstr ""
+
+#: classes/views/components/class-map.php:89
+msgid "All categories"
+msgstr ""
+
+#: classes/views/components/class-map.php:90
+msgid "All tags"
+msgstr ""
+
+#: classes/views/components/class-price.php:62
+msgid "Free"
+msgstr ""
+
+#: classes/views/elementor/class-add-to-calendar.php:42
+msgid "Label"
+msgstr ""
+
+#: classes/views/elementor/class-add-to-calendar.php:42
+msgid "Leave empty to use the label from the customizer."
+msgstr ""
+
+#: classes/views/elementor/class-add-to-calendar.php:52
+msgid "Toggle"
+msgstr ""
+
+#: classes/views/elementor/class-add-to-calendar.php:53
+msgid "Links"
+msgstr ""
+
+#: classes/views/elementor/class-add-to-calendar.php:56
+msgid "Links Background"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:60 config/customizer.php:266
+msgid "Events Calendar"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:89
+#: classes/views/elementor/class-events.php:68 config/customizer.php:158
+msgid "Display"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:96 config/customizer.php:272
+msgid "Initial Display Style"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:97
+msgid "Determines the initial display style of the events calendar."
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:101 config/customizer.php:274
+msgid "Month"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:102 config/customizer.php:275
+msgid "Week"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:103 config/customizer.php:276
+msgid "Day"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:104
+#: classes/views/elementor/class-events.php:80 config/customizer.php:277
+msgid "List"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:111
+msgid "Source Multisite Events"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:112 config/customizer.php:294
+msgid "Events from this Site"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:113 config/customizer.php:295
+msgid "Events from all Sites"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:114
+msgid ""
+"Choose to load all events from a multisite network or the events from the "
+"current site."
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:117 config/customizer.php:284
+msgid "Language"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:117 config/customizer.php:285
+msgid ""
+"The language code of the calendar, such as nl or en-gb. Defaults to the "
+"language of the site."
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:118
+#: classes/views/elementor/class-events.php:262
+#: classes/views/elementor/class-map.php:110
+#: classes/views/elementor/class-map.php:117 config/general.php:52
+msgid "Categories"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:118
+#: classes/views/elementor/class-events.php:262
+#: classes/views/elementor/class-map.php:110
+msgid "Only show events in these categories."
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:119
+#: classes/views/elementor/class-events.php:263
+#: classes/views/elementor/class-map.php:111
+#: classes/views/elementor/class-map.php:117 config/general.php:69
+msgid "Tags"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:119
+#: classes/views/elementor/class-events.php:263
+#: classes/views/elementor/class-map.php:111
+msgid "Only show events with these tags."
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:126
+msgid "Header Styling"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:134
+#: classes/views/elementor/class-events.php:451
+msgid "Title Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:147
+#: classes/views/elementor/class-events.php:463
+msgid "Title Typography"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:157
+msgid "Button Typography"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:168
+#: classes/views/elementor/class-calendar.php:403
+#: classes/views/elementor/class-calendar.php:555
+msgid "Normal"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:175
+#: classes/views/elementor/class-summary.php:62
+msgid "Button Text Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:186
+msgid "Button Background Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:197
+msgid "Button Border Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:210
+#: classes/views/elementor/class-calendar.php:445
+#: classes/views/elementor/class-calendar.php:597
+msgid "Hover"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:217
+msgid "Button Hover Text Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:229
+msgid "Button Hover Background Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:242
+msgid "Button Hover Border Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:263
+msgid "Calendar Styling"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:273
+msgid "Calendar Head Typography"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:282
+msgid "Calendar Head Background"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:292
+msgid "Calender Head Text Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:303
+msgid "Calender Head Border Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:314
+msgid "Table Cell Background Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:326
+msgid "Table Cell Border Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:337
+msgid "Current Day Background Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:348
+msgid "Calendar Text Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:361
+msgid "Calendar General Typography"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:374
+msgid "Calendar Event Styling"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:383
+msgid "Event Title Typography"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:392
+msgid "Event Time Typography"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:410
+msgid "Event Text Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:421
+msgid "Event Background Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:432
+msgid "Event Dot Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:452
+msgid "Event Hover Text Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:463
+msgid "Event Hover Background Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:474
+msgid "Event Hover Dot Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:494
+msgid "List View Styling"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:503
+msgid "Event List Header Typography"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:511
+msgid "Event List Header Text Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:522
+msgid "Event List Header Background Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:535
+msgid "Event List Title Typography"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:544
+msgid "Event List Time Typography"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:562
+msgid "Event List Text Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:573
+msgid "Event List Background Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:584
+msgid "Event List Dot Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:604
+msgid "Event List Hover Text Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:615
+msgid "Event List Hover Background Color"
+msgstr ""
+
+#: classes/views/elementor/class-calendar.php:626
+msgid "Event List Hover Dot Color"
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:23 config/customizer.php:87
+msgid "Event Dates"
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:39
+#: classes/views/elementor/class-dates.php:50
+#: classes/views/elementor/class-dates.php:52
+#: classes/views/elementor/class-summary.php:52 config/customizer.php:40
+#: config/customizer.php:449
+msgid "Dates"
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:42
+msgid "Separator"
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:42
+msgid ""
+"The separator between the start and end. Leave empty to use the separator "
+"from the customizer."
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:43
+msgid "Summarize Multi-day Events"
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:43
+msgid "Only shows the first and last day of multi-day events."
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:44
+#: classes/views/elementor/class-details.php:57 config/customizer.php:96
+msgid "Upcoming Dates of Recurring Events"
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:44
+msgid "The number of upcoming dates that are shown for recurring events."
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:45
+msgid "Describe Recurrence"
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:45
+msgid "Describes how recurring events repeat."
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:46
+msgid "Show Status"
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:46
+msgid "Shows if an event is cancelled, postponed or rescheduled."
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:53 config/meta.php:79
+msgid "Day Title"
+msgstr ""
+
+#: classes/views/elementor/class-dates.php:57 config/customizer.php:384
+msgid "Status Label Background"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:23 config/customizer.php:110
+msgid "Event Details"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:39 config/customizer.php:42
+#: config/meta.php:462 config/meta.php:508 functions/utilities.php:91
+msgid "Details"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:43
+#: classes/views/elementor/class-details.php:71
+#: classes/views/elementor/class-locations.php:52
+#: classes/views/elementor/class-locations.php:66
+#: classes/views/elementor/class-organizers.php:43
+#: classes/views/elementor/class-organizers.php:55 config/customizer.php:114
+msgid "Title"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:43
+#: classes/views/elementor/class-locations.php:52
+#: classes/views/elementor/class-organizers.php:43
+msgid "Leave empty to use the title from the customizer."
+msgstr ""
+
+#: classes/views/elementor/class-details.php:44
+msgid "Show Titles Above Details"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:48
+#: classes/views/elementor/class-events.php:122
+msgid "Elements"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:50
+#: classes/views/elementor/class-summary.php:45
+msgid "Show Dates"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:51
+#: classes/views/elementor/class-events.php:167
+msgid "Show Price"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:52
+#: classes/views/elementor/class-events.php:179
+msgid "Show Categories"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:53
+#: classes/views/elementor/class-events.php:191
+msgid "Show Tags"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:54
+msgid "Show Website"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:55
+msgid "Show Online Attendance"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:55
+msgid "Shows if the event is online, with the link to join."
+msgstr ""
+
+#: classes/views/elementor/class-details.php:56
+msgid "Show Add to Calendar"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:58
+#: classes/views/elementor/class-events.php:203
+#: classes/views/elementor/class-summary.php:43
+msgid "Show Registration Button"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:59
+#: classes/views/elementor/class-summary.php:44 config/customizer.php:67
+msgid "Registration Button Label"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:59
+#: classes/views/elementor/class-summary.php:44
+msgid "Leave empty to use the label of the event or the customizer."
+msgstr ""
+
+#: classes/views/elementor/class-details.php:63
+#: classes/views/elementor/class-locations.php:58
+#: classes/views/elementor/class-organizers.php:47
+msgid "Box"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:69
+#: classes/views/elementor/class-details.php:73
+#: classes/views/elementor/class-locations.php:64
+#: classes/views/elementor/class-organizers.php:53
+msgid "Text"
+msgstr ""
+
+#: classes/views/elementor/class-details.php:72 config/customizer.php:360
+msgid "Detail Titles"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:40 config/customizer.php:199
+msgid "Events List"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:75
+msgid "Display Style"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:76
+msgid "Determines the display style of the events element."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:81
+msgid "Grid"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:89
+msgid "Columns"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:90
+msgid "By how many columns events are displayed."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:100
+msgid "Columns Gap"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:101
+msgid "The size of the gap between columns."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:111
+msgid "No Events Text"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:112
+msgid "Optional text that is shown when no events are found."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:129
+msgid "Show Excerpt"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:130
+msgid "Show event excerpt in each event."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:133
+#: classes/views/elementor/class-events.php:145
+#: classes/views/elementor/class-events.php:158
+#: classes/views/elementor/class-events.php:170
+#: classes/views/elementor/class-events.php:182
+#: classes/views/elementor/class-events.php:194
+#: classes/views/elementor/class-events.php:206
+#: classes/views/elementor/class-events.php:239
+#: classes/views/elementor/class-events.php:401
+#: classes/views/elementor/class-map.php:80
+#: classes/views/elementor/class-map.php:90
+#: classes/views/elementor/class-map.php:123
+#: classes/views/elementor/class-widget.php:70
+msgid "Yes"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:134
+#: classes/views/elementor/class-events.php:146
+#: classes/views/elementor/class-events.php:159
+#: classes/views/elementor/class-events.php:171
+#: classes/views/elementor/class-events.php:183
+#: classes/views/elementor/class-events.php:195
+#: classes/views/elementor/class-events.php:207
+#: classes/views/elementor/class-events.php:240
+#: classes/views/elementor/class-events.php:402
+#: classes/views/elementor/class-map.php:81
+#: classes/views/elementor/class-map.php:91
+#: classes/views/elementor/class-map.php:124
+#: classes/views/elementor/class-widget.php:71
+msgid "No"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:142
+msgid "Show Location"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:143
+msgid "Show event location in each event."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:154
+msgid "Show Event Date"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:155
+msgid "Show event date in each event."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:168
+msgid "Show event price in each event."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:180
+msgid "Show categories in each event."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:192
+msgid "Show tags in each event."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:204
+msgid "Show the registration button in each event."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:218
+msgid "Query"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:225
+msgid "Number of Events"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:226
+msgid "Number of events to show per page."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:236
+msgid "Pagination"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:237
+msgid "Enable pagination"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:248
+msgid "Sort"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:249
+msgid "The sorting of events in the list."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:253
+msgid "By Event Date"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:254
+msgid "By Event Date, Newest First"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:255 functions/utilities.php:377
+msgid "By Publication Date"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:256 functions/utilities.php:378
+msgid "By Event Title"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:261
+#: classes/views/elementor/class-map.php:109 config/customizer.php:189
+msgid "Period"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:261
+#: classes/views/elementor/class-map.php:109
+msgid "Only show upcoming or past events."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:270
+msgid "Event Styling"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:279
+msgid "Event Appear"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:280
+msgid ""
+"The direction of the appearance animation when an event becomes visible."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:284
+msgid "Bottom"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:285
+msgid "Top"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:286
+#: classes/views/elementor/class-events.php:387
+msgid "Left"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:287
+#: classes/views/elementor/class-events.php:388
+msgid "Right"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:288
+#: classes/views/elementor/class-events.php:390
+msgid "None"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:297
+msgid "Event Background"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:306
+msgid "Event Minimum Height"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:319
+msgid "Event Padding"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:332
+msgid "Event Border"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:340
+msgid "Event Border Radius"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:353
+msgid "Event Box Shadow"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:364
+msgid "Image"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:382
+msgid "Image Float"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:383
+msgid "The alignment of the image"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:389
+msgid "Center"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:398
+msgid "Enlarge Image"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:399
+msgid "Enlarges the image upon hover"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:410
+msgid "Image Border Radius"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:425
+msgid "Content"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:433
+msgid "Title Tag"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:434
+msgid "HTML Title Tag used for event titles."
+msgstr ""
+
+#: classes/views/elementor/class-events.php:438
+msgid "H1"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:439
+msgid "H2"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:440
+msgid "H3"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:441
+msgid "H4"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:442
+msgid "H5"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:443
+msgid "H6"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:471
+msgid "Excerpt Color"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:484
+msgid "Excerpt Typography"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:492
+msgid "Details Color"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:504
+msgid "Details Link Color"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:515
+msgid "Details Icon Color"
+msgstr ""
+
+#: classes/views/elementor/class-events.php:527
+msgid "Details Typography"
+msgstr ""
+
+#: classes/views/elementor/class-locations.php:23
+msgid "Event Locations"
+msgstr ""
+
+#: classes/views/elementor/class-locations.php:48 config/customizer.php:44
+#: config/general.php:86 functions/utilities.php:102
+msgid "Locations"
+msgstr ""
+
+#: classes/views/elementor/class-locations.php:53
+msgid "Show Map"
+msgstr ""
+
+#: classes/views/elementor/class-locations.php:54
+msgid "Map Zoom Level"
+msgstr ""
+
+#: classes/views/elementor/class-locations.php:67
+msgid "Location Name"
+msgstr ""
+
+#: classes/views/elementor/class-locations.php:68
+msgid "Address"
+msgstr ""
+
+#: classes/views/elementor/class-locations.php:72
+msgid "Location Background"
+msgstr ""
+
+#: classes/views/elementor/class-locations.php:79
+#: classes/views/elementor/class-map.php:143 config/customizer.php:247
+msgid "Map Height"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:35 config/customizer.php:220
+msgid "Events Map"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:51
+msgid "Map Settings"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:54
+msgid "Latitude"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:55
+msgid ""
+"The default latitude for the center of map. You can use google maps to "
+"determine the desired latitude."
+msgstr ""
+
+#: classes/views/elementor/class-map.php:61
+msgid "Longitude"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:62
+msgid ""
+"The default longitude for the center of map. You can use google maps to "
+"determine the desired longitude."
+msgstr ""
+
+#: classes/views/elementor/class-map.php:68 config/customizer.php:228
+msgid "Zoom Level"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:69
+msgid "The default zoom level of the map"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:76
+msgid "Fit Map to Markers"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:77
+msgid "Fits the map to existing markers, ignoring other settings."
+msgstr ""
+
+#: classes/views/elementor/class-map.php:86
+msgid "Cluster Map Markers"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:87
+msgid ""
+"Clusters map markers. Useful if you have many markers close to each other."
+msgstr ""
+
+#: classes/views/elementor/class-map.php:96
+msgid "Grid Size"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:97
+msgid ""
+"The grid size for clusters. The larger the size, the sooner markers will "
+"cluster."
+msgstr ""
+
+#: classes/views/elementor/class-map.php:115
+msgid "Filters"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:117
+msgid "Countries"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:120
+#, php-format
+msgid "%s Filter"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:129
+#, php-format
+msgid "%s Filter Text"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:130
+#, php-format
+msgid "The text if you want to select all %s"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:132
+#, php-format
+msgid "All %s"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:140
+msgid "Styling"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:151
+msgid "Map Border Radius"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:158
+msgid "Filters Background"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:165
+msgid "Filters Text Color"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:171 config/customizer.php:252
+msgid "Custom Map Styling"
+msgstr ""
+
+#: classes/views/elementor/class-map.php:172
+msgid "Optional map styling in JSON, for example generated by Snazzy Maps"
+msgstr ""
+
+#: classes/views/elementor/class-organizers.php:23
+msgid "Event Organizers"
+msgstr ""
+
+#: classes/views/elementor/class-organizers.php:39 config/customizer.php:43
+#: config/general.php:103 functions/utilities.php:101
+msgid "Organizers"
+msgstr ""
+
+#: classes/views/elementor/class-organizers.php:56
+msgid "Organizer Name"
+msgstr ""
+
+#: classes/views/elementor/class-organizers.php:57
+msgid "Contact Details"
+msgstr ""
+
+#: classes/views/elementor/class-organizers.php:61
+msgid "Organizer Background"
+msgstr ""
+
+#: classes/views/elementor/class-price.php:39
+#: classes/views/elementor/class-price.php:45
+#: classes/views/elementor/class-price.php:53 config/customizer.php:41
+#: config/customizer.php:391 config/customizer.php:455
+msgid "Price"
+msgstr ""
+
+#: classes/views/elementor/class-price.php:48
+msgid "Background Color"
+msgstr ""
+
+#: classes/views/elementor/class-price.php:56
+#: classes/views/elementor/class-widget.php:258
+msgid "Border Radius"
+msgstr ""
+
+#: classes/views/elementor/class-summary.php:23 config/customizer.php:77
+msgid "Event Summary"
+msgstr ""
+
+#: classes/views/elementor/class-summary.php:39
+#: classes/views/elementor/class-summary.php:49
+msgid "Summary"
+msgstr ""
+
+#: classes/views/elementor/class-summary.php:42
+msgid "Show Short Description"
+msgstr ""
+
+#: classes/views/elementor/class-summary.php:51 config/meta.php:47
+msgid "Description"
+msgstr ""
+
+#: classes/views/elementor/class-summary.php:55
+msgid "Button Background"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:180 config/general.php:36
+msgid "Event"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:181
+msgid "The event to display. Uses the current event by default."
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:185
+msgid "Current event"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:197
+msgid "Style"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:198
+msgid "Card"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:199
+msgid "Plain"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:215
+#, php-format
+msgid "%s Color"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:223
+#, php-format
+msgid "%s Typography"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:238
+msgid "Background"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:244
+msgid "Padding"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:253
+msgid "Border"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:266
+msgid "Box Shadow"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:280
+msgid "Icon Color"
+msgstr ""
+
+#: classes/views/elementor/class-widget.php:370
+msgid ""
+"There is nothing to display with the current settings. Event components show "
+"the data of the current event, unless an event is selected."
+msgstr ""
+
+#: config/customizer.php:20
+msgid "Hidden"
+msgstr ""
+
+#: config/customizer.php:21
+msgid "Before the content"
+msgstr ""
+
+#: config/customizer.php:22
+msgid "After the content"
+msgstr ""
+
+#: config/customizer.php:33
+msgid "Event Components"
+msgstr ""
+
+#: config/customizer.php:34
+msgid ""
+"Choose where the event components are displayed in single events, or hide "
+"them."
+msgstr ""
+
+#: config/customizer.php:39
+msgid "Summary (short description, registration button and dates)"
+msgstr ""
+
+#: config/customizer.php:57
+msgid "Style of Details, Organizers and Locations"
+msgstr ""
+
+#: config/customizer.php:59
+msgid "Card, with a background"
+msgstr ""
+
+#: config/customizer.php:60
+msgid "Plain, without a background"
+msgstr ""
+
+#: config/customizer.php:68
+msgid ""
+"The default label of registration buttons. Can be changed for each event."
+msgstr ""
+
+#: config/customizer.php:81
+msgid "Show the short description."
+msgstr ""
+
+#: config/customizer.php:82 config/customizer.php:123 config/customizer.php:210
+msgid "Show the registration button."
+msgstr ""
+
+#: config/customizer.php:83 config/customizer.php:118 config/customizer.php:205
+msgid "Show the dates."
+msgstr ""
+
+#: config/customizer.php:88
+msgid "Applies to all dates within single events."
+msgstr ""
+
+#: config/customizer.php:92
+msgid "Separator between start and end"
+msgstr ""
+
+#: config/customizer.php:93
+msgid "Only show the first and last day of multi-day events."
+msgstr ""
+
+#: config/customizer.php:97
+msgid ""
+"The number of upcoming dates that are shown for recurring events. Lists of "
+"events show the next date."
+msgstr ""
+
+#: config/customizer.php:101
+msgid "Describe how recurring events repeat."
+msgstr ""
+
+#: config/customizer.php:104
+msgid "Add to Calendar Label"
+msgstr ""
+
+#: config/customizer.php:115
+msgid "Show titles above each detail."
+msgstr ""
+
+#: config/customizer.php:119 config/customizer.php:207
+msgid "Show the price."
+msgstr ""
+
+#: config/customizer.php:120 config/customizer.php:208
+msgid "Show the categories."
+msgstr ""
+
+#: config/customizer.php:121 config/customizer.php:209
+msgid "Show the tags."
+msgstr ""
+
+#: config/customizer.php:122
+msgid "Show the website."
+msgstr ""
+
+#: config/customizer.php:124
+msgid "Show if the event is online, with the link to join."
+msgstr ""
+
+#: config/customizer.php:125
+msgid "Show links to add the event to a calendar."
+msgstr ""
+
+#: config/customizer.php:132
+msgid "Event Organizers and Locations"
+msgstr ""
+
+#: config/customizer.php:136
+msgid "Organizers Title"
+msgstr ""
+
+#: config/customizer.php:137
+msgid "Locations Title"
+msgstr ""
+
+#: config/customizer.php:138
+msgid "Show a map with the locations."
+msgstr ""
+
+#: config/customizer.php:141
+msgid "Zoom Level of the Locations Map"
+msgstr ""
+
+#: config/customizer.php:151
+msgid "Event Archives"
+msgstr ""
+
+#: config/customizer.php:152
+msgid ""
+"Applies to the events archive and the archives of event categories, tags, "
+"locations and organizers."
+msgstr ""
+
+#: config/customizer.php:160
+msgid "Default archive of the theme"
+msgstr ""
+
+#: config/customizer.php:161
+msgid "Events list, with event details"
+msgstr ""
+
+#: config/customizer.php:162
+msgid "Map with events"
+msgstr ""
+
+#: config/customizer.php:163
+msgid "Calendar with events"
+msgstr ""
+
+#: config/customizer.php:170
+msgid "Show the list of events below the map or calendar."
+msgstr ""
+
+#: config/customizer.php:176
+msgid "Show a link to subscribe to the events in a calendar application."
+msgstr ""
+
+#: config/customizer.php:182
+msgid "Sorting of Events"
+msgstr ""
+
+#: config/customizer.php:183
+msgid "Default sorting of the theme"
+msgstr ""
+
+#: config/customizer.php:200
+msgid ""
+"The details shown for each event in the list. Applies to the events list "
+"display, and to the list below a map or calendar."
+msgstr ""
+
+#: config/customizer.php:206
+msgid "Show the location."
+msgstr ""
+
+#: config/customizer.php:224
+msgid "Latitude of the Map Center"
+msgstr ""
+
+#: config/customizer.php:225
+msgid "Longitude of the Map Center"
+msgstr ""
+
+#: config/customizer.php:232
+msgid "Fit the map to the markers."
+msgstr ""
+
+#: config/customizer.php:233
+msgid "Cluster markers that are close to each other."
+msgstr ""
+
+#: config/customizer.php:236
+msgid "Cluster Grid Size"
+msgstr ""
+
+#: config/customizer.php:237
+msgid "The larger the size, the sooner markers cluster."
+msgstr ""
+
+#: config/customizer.php:241
+msgid "Show a filter for countries."
+msgstr ""
+
+#: config/customizer.php:242
+msgid "Show a filter for categories."
+msgstr ""
+
+#: config/customizer.php:243
+msgid "Show a filter for tags."
+msgstr ""
+
+#: config/customizer.php:253
+msgid "Optional map styling in JSON, for example generated by Snazzy Maps."
+msgstr ""
+
+#: config/customizer.php:292
+msgid "Source of Events"
+msgstr ""
+
+#: config/customizer.php:330
+msgid "Events Colors"
+msgstr ""
+
+#: config/customizer.php:335
+msgid "Card Background"
+msgstr ""
+
+#: config/customizer.php:336
+msgid ""
+"The background of event details, organizers and locations in the card style."
+msgstr ""
+
+#: config/customizer.php:342
+msgid "Card Border"
+msgstr ""
+
+#: config/customizer.php:348
+msgid "Organizer and Location Background"
+msgstr ""
+
+#: config/customizer.php:354 config/customizer.php:437
+msgid "Component Titles"
+msgstr ""
+
+#: config/customizer.php:366
+msgid "Icons"
+msgstr ""
+
+#: config/customizer.php:372
+msgid "Registration Button Background"
+msgstr ""
+
+#: config/customizer.php:378
+msgid "Registration Button Text"
+msgstr ""
+
+#: config/customizer.php:385
+msgid "The label of cancelled, postponed and rescheduled events."
+msgstr ""
+
+#: config/customizer.php:397
+msgid "Calendar Events Background"
+msgstr ""
+
+#: config/customizer.php:403
+msgid "Calendar Events Border"
+msgstr ""
+
+#: config/customizer.php:409
+msgid "Calendar Buttons"
+msgstr ""
+
+#: config/customizer.php:415
+msgid "Calendar Current Day"
+msgstr ""
+
+#: config/customizer.php:431
+msgid "Summary Description"
+msgstr ""
+
+#: config/customizer.php:443
+msgid "Detail, Organizer and Location Titles"
+msgstr ""
+
+#: config/general.php:44
+msgctxt "Events Slug"
+msgid "events"
+msgstr ""
+
+#: config/general.php:53
+msgid "Category"
+msgstr ""
+
+#: config/general.php:59
+msgctxt "Events Category Slug"
+msgid "events/category"
+msgstr ""
+
+#: config/general.php:70
+msgid "Tag"
+msgstr ""
+
+#: config/general.php:76
+msgctxt "Events Tag Slug"
+msgid "events/tag"
+msgstr ""
+
+#: config/general.php:87 config/meta.php:512
+msgid "Location"
+msgstr ""
+
+#: config/general.php:93
+msgctxt "Events Location Slug"
+msgid "events/location"
+msgstr ""
+
+#: config/general.php:104
+msgid "Organizer"
+msgstr ""
+
+#: config/general.php:110
+msgctxt "Events Organizer Slug"
+msgid "events/organizer"
+msgstr ""
+
+#: config/meta.php:8
+#, php-format
+msgid "Timezone of the site (%s)"
+msgstr ""
+
+#: config/meta.php:23 config/options.php:14
+msgid "Event Settings"
+msgstr ""
+
+#: config/meta.php:29
+msgid "General Settings"
+msgstr ""
+
+#: config/meta.php:34
+msgid "The type of event."
+msgstr ""
+
+#: config/meta.php:36
+msgid "Type"
+msgstr ""
+
+#: config/meta.php:38
+msgid "Regular"
+msgstr ""
+
+#: config/meta.php:39
+msgid "Multi-day"
+msgstr ""
+
+#: config/meta.php:41
+msgid "Select a type"
+msgstr ""
+
+#: config/meta.php:48
+msgid "Short description of the event."
+msgstr ""
+
+#: config/meta.php:55
+msgid "Registration Link"
+msgstr ""
+
+#: config/meta.php:56
+msgid "The registration link for the event."
+msgstr ""
+
+#: config/meta.php:63
+msgid "Registration Label"
+msgstr ""
+
+#: config/meta.php:64
+msgid ""
+"The text displayed in the registration button, defaults to \"Register\"."
+msgstr ""
+
+#: config/meta.php:68
+msgid "Set-up multiple days and variable times for each day."
+msgstr ""
+
+#: config/meta.php:71
+msgid "Multiday Event Times"
+msgstr ""
+
+#: config/meta.php:77
+msgid "Add an optional event title for this day here."
+msgstr ""
+
+#: config/meta.php:85
+msgid "The date for this day"
+msgstr ""
+
+#: config/meta.php:87 config/meta.php:318
+msgid "Date"
+msgstr ""
+
+#: config/meta.php:93
+msgid "The starting time for this day."
+msgstr ""
+
+#: config/meta.php:95
+msgid "Starting Time"
+msgstr ""
+
+#: config/meta.php:102
+msgid "The ending time for this day."
+msgstr ""
+
+#: config/meta.php:104
+msgid "Ending Time"
+msgstr ""
+
+#: config/meta.php:113
+msgid "The regular event starting date."
+msgstr ""
+
+#: config/meta.php:115
+msgid "Regular Starting Date"
+msgstr ""
+
+#: config/meta.php:121
+msgid "The regular event starting time."
+msgstr ""
+
+#: config/meta.php:123
+msgid "Regular Starting Time"
+msgstr ""
+
+#: config/meta.php:130
+msgid "The regular event ending date."
+msgstr ""
+
+#: config/meta.php:132
+msgid "Regular Ending Date"
+msgstr ""
+
+#: config/meta.php:138
+msgid "The regular event ending time."
+msgstr ""
+
+#: config/meta.php:140
+msgid "Regular Ending Time"
+msgstr ""
+
+#: config/meta.php:146
+msgid ""
+"The timezone of the dates and times of this event. Only change this for "
+"events in another timezone than the site."
+msgstr ""
+
+#: config/meta.php:148
+msgid "Timezone"
+msgstr ""
+
+#: config/meta.php:155
+msgid ""
+"Visitors, calendars and search engines see if an event is cancelled or "
+"postponed."
+msgstr ""
+
+#: config/meta.php:157
+msgid "Status"
+msgstr ""
+
+#: config/meta.php:164
+msgid "Whether the event takes place on location, online or both."
+msgstr ""
+
+#: config/meta.php:173
+msgid ""
+"The link to join the event online, such as a livestream or video call. This "
+"link is public."
+msgstr ""
+
+#: config/meta.php:175
+msgid "Online Event Link"
+msgstr ""
+
+#: config/meta.php:181
+msgid "Other details"
+msgstr ""
+
+#: config/meta.php:187
+msgid "The currency for the event cost."
+msgstr ""
+
+#: config/meta.php:189
+msgid "Currency"
+msgstr ""
+
+#: config/meta.php:194
+msgid "The cost for the event."
+msgstr ""
+
+#: config/meta.php:196
+msgid "Event Cost"
+msgstr ""
+
+#: config/meta.php:204
+msgid "The external website for the event."
+msgstr ""
+
+#: config/meta.php:213
+msgid "Recurrence"
+msgstr ""
+
+#: config/meta.php:218
+msgid ""
+"Repeats a regular event, starting at its starting date. Multi-day events can "
+"not repeat."
+msgstr ""
+
+#: config/meta.php:220
+msgid "Repeat"
+msgstr ""
+
+#: config/meta.php:223
+msgid "Does not repeat"
+msgstr ""
+
+#: config/meta.php:224
+msgid "Daily"
+msgstr ""
+
+#: config/meta.php:225
+msgid "Weekly"
+msgstr ""
+
+#: config/meta.php:226
+msgid "Monthly"
+msgstr ""
+
+#: config/meta.php:227
+msgid "Yearly"
+msgstr ""
+
+#: config/meta.php:234
+msgid "For example, 2 repeats every other week for weekly events."
+msgstr ""
+
+#: config/meta.php:236
+msgid "Repeat Every"
+msgstr ""
+
+#: config/meta.php:245
+msgid ""
+"The days on which the event repeats. Defaults to the weekday of the starting "
+"date."
+msgstr ""
+
+#: config/meta.php:247
+msgid "Repeat On"
+msgstr ""
+
+#: config/meta.php:251
+msgid "Mon"
+msgstr ""
+
+#: config/meta.php:252
+msgid "Tue"
+msgstr ""
+
+#: config/meta.php:253
+msgid "Wed"
+msgstr ""
+
+#: config/meta.php:254
+msgid "Thu"
+msgstr ""
+
+#: config/meta.php:255
+msgid "Fri"
+msgstr ""
+
+#: config/meta.php:256
+msgid "Sat"
+msgstr ""
+
+#: config/meta.php:257
+msgid "Sun"
+msgstr ""
+
+#: config/meta.php:264
+msgid "Based on the starting date of the event."
+msgstr ""
+
+#: config/meta.php:266
+msgid "Repeat Monthly On"
+msgstr ""
+
+#: config/meta.php:269
+msgid "The same day of the month, such as the 15th"
+msgstr ""
+
+#: config/meta.php:270
+msgid "The same weekday, such as the second Tuesday"
+msgstr ""
+
+#: config/meta.php:271
+msgid "The last weekday of the month, such as the last Tuesday"
+msgstr ""
+
+#: config/meta.php:279
+msgid "Ends"
+msgstr ""
+
+#: config/meta.php:282
+msgid "Never"
+msgstr ""
+
+#: config/meta.php:283
+msgid "On a date"
+msgstr ""
+
+#: config/meta.php:284
+msgid "After a number of times"
+msgstr ""
+
+#: config/meta.php:291
+msgid "The last date on which the event can take place."
+msgstr ""
+
+#: config/meta.php:293
+msgid "Ends On"
+msgstr ""
+
+#: config/meta.php:299
+msgid "The number of times the event takes place, including skipped dates."
+msgstr ""
+
+#: config/meta.php:301
+msgid "Number of Times"
+msgstr ""
+
+#: config/meta.php:309
+msgid "Dates on which the event does not take place, such as holidays."
+msgstr ""
+
+#: config/meta.php:311
+msgid "Skipped Dates"
+msgstr ""
+
+#: config/meta.php:328 config/meta.php:334
+msgid "Custom Location"
+msgstr ""
+
+#: config/meta.php:332
+msgid ""
+"The custom event location, which can be used instead of assigning an event "
+"to a location."
+msgstr ""
+
+#: config/meta.php:339
+msgid ""
+"A custom map marker for this event. Replaces the default red marker used by "
+"Google Maps."
+msgstr ""
+
+#: config/meta.php:342 config/meta.php:544
+msgid "Custom Map Marker"
+msgstr ""
+
+#: config/meta.php:350
+msgid "Advanced"
+msgstr ""
+
+#: config/meta.php:354
+msgid ""
+"This will disable the display of all event details so you can manually "
+"determine the look of the event."
+msgstr ""
+
+#: config/meta.php:357 config/meta.php:360
+msgid "Disable Event Components"
+msgstr ""
+
+#: config/meta.php:378
+msgid "Synchronize to other sites"
+msgstr ""
+
+#: config/meta.php:389
+msgid ""
+"This will synchronize this event to another event at the given site. It will "
+"not synchronize taxonomies, such as Event Categories"
+msgstr ""
+
+#: config/meta.php:392
+#, php-format
+msgid "Synchronize Event to %s"
+msgstr ""
+
+#: config/meta.php:395
+#, php-format
+msgid "Synchronize to %s"
+msgstr ""
+
+#: config/meta.php:437
+msgid ""
+"This will sync the event from this site to the target. If you leave this "
+"empty, it will automatically setup a new event at the given site"
+msgstr ""
+
+#: config/meta.php:438
+#, php-format
+msgid "Target Event on %s"
+msgstr ""
+
+#: config/meta.php:439
+msgid "Select event"
+msgstr ""
+
+#: config/meta.php:456
+msgid "Additional Organizer Settings"
+msgstr ""
+
+#: config/meta.php:467
+msgid "Organizer Email"
+msgstr ""
+
+#: config/meta.php:468
+msgid "The organizers email."
+msgstr ""
+
+#: config/meta.php:475
+msgid "Organizer Phone"
+msgstr ""
+
+#: config/meta.php:476
+msgid "The organizers phone."
+msgstr ""
+
+#: config/meta.php:483
+msgid "Organizer Website"
+msgstr ""
+
+#: config/meta.php:484
+msgid "The organizer website."
+msgstr ""
+
+#: config/meta.php:502
+msgid "Additional Location Settings"
+msgstr ""
+
+#: config/meta.php:513
+msgid ""
+"The address for this location. Search for a location to automatically get "
+"the right details."
+msgstr ""
+
+#: config/meta.php:519
+msgid "Location Email"
+msgstr ""
+
+#: config/meta.php:520
+msgid "The locations email."
+msgstr ""
+
+#: config/meta.php:527
+msgid "Location Phone"
+msgstr ""
+
+#: config/meta.php:528
+msgid "The locations phone."
+msgstr ""
+
+#: config/meta.php:535
+msgid "Location Website"
+msgstr ""
+
+#: config/meta.php:536
+msgid "The locations website."
+msgstr ""
+
+#: config/meta.php:541
+msgid ""
+"A custom map marker for this location. Replaces the default red marker used "
+"by Google Maps."
+msgstr ""
+
+#: config/options.php:18
+msgid "The global currency for events, applied to all events by default"
+msgstr ""
+
+#: config/options.php:20
+msgid "Global Currency for Events"
+msgstr ""
+
+#: config/options.php:25
+msgid ""
+"Full path to cluster icons for use in event maps. Icons in here should be "
+"named m1.png, m2.png, m3.png, m4.png, m5.png."
+msgstr ""
+
+#: config/options.php:27
+msgid "Cluster Icons Custom Path"
+msgstr ""
+
+#: config/options.php:33
+msgid ""
+"The format of event dates, such as j F Y. Leave empty to use the date format "
+"of the site."
+msgstr ""
+
+#: config/options.php:35
+msgid "Date Format for Events"
+msgstr ""
+
+#: config/options.php:40
+msgid ""
+"The format of event times, such as H:i. Leave empty to use the time format "
+"of the site."
+msgstr ""
+
+#: config/options.php:42
+msgid "Time Format for Events"
+msgstr ""
+
+#: config/options.php:56
+msgid "Enable Multisite Events Syncing"
+msgstr ""
+
+#: config/options.php:57
+msgid ""
+"Allows to sync events throughout sites, adding additional options in the "
+"\"Advanced\" tab when editing an event."
+msgstr ""
+
+#: config/options.php:62
+msgid "Enable Events Syncing"
+msgstr ""
+
+#: config/options.php:68
+msgid "Enable Multisite Events Calendar"
+msgstr ""
+
+#: config/options.php:69
+msgid ""
+"Allows to load all events from the whole multisite network in the events "
+"calendar."
+msgstr ""
+
+#: config/options.php:74
+msgid "Enable Multisite Events in Calendar"
+msgstr ""
+
+#: functions/utilities.php:375
+msgid "By Event Date (first upcoming first)"
+msgstr ""
+
+#: functions/utilities.php:376
+msgid "By Event Date (latest first)"
+msgstr ""
+
+#: functions/utilities.php:389
+msgid "All Events"
+msgstr ""
+
+#: functions/utilities.php:390
+msgid "Upcoming and Ongoing Events"
+msgstr ""
+
+#: functions/utilities.php:391
+msgid "Past Events"
+msgstr ""
+
+#: functions/utilities.php:451
+msgid "Scheduled"
+msgstr ""
+
+#: functions/utilities.php:452
+msgid "Cancelled"
+msgstr ""
+
+#: functions/utilities.php:453
+msgid "Postponed"
+msgstr ""
+
+#: functions/utilities.php:454
+msgid "Rescheduled"
+msgstr ""
+
+#: functions/utilities.php:479
+msgid "On location"
+msgstr ""
+
+#: functions/utilities.php:480
+msgid "Online"
+msgstr ""
+
+#: assets/scripts/blocks/map/edit.tsx:42
+msgid "Countries Filter"
+msgstr ""
+
+#: assets/scripts/blocks/map/edit.tsx:43
+msgid "Categories Filter"
+msgstr ""
+
+#: assets/scripts/blocks/map/edit.tsx:44
+msgid "Tags Filter"
+msgstr ""
+
+#: assets/scripts/blocks/price/edit.tsx:24
+msgid "Price Settings"
+msgstr ""
+
+#: assets/scripts/blocks/summary/edit.tsx:30
+msgid "Summary Settings"
+msgstr ""
+
+#: assets/scripts/blocks/add-to-calendar/edit.tsx:40
+msgid "Add to Calendar Settings"
+msgstr ""
+
+#: assets/scripts/blocks/add-to-calendar/edit.tsx:64
+msgid ""
+"There is nothing to display. The links are shown for upcoming events that "
+"are not cancelled."
+msgstr ""
+
+#: assets/scripts/blocks/calendar/edit.tsx:30
+msgid "Calendar Settings"
+msgstr ""
+
+#: assets/scripts/blocks/dates/edit.tsx:31
+msgid "Dates Settings"
+msgstr ""
+
+#: assets/scripts/blocks/details/edit.tsx:52
+msgid "Details Settings"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:102
+msgid "Show Pagination"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:115
+msgid "Display Type"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:130
+msgid "Gap"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:142
+msgid "Appear Animation"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:146
+msgid "From Bottom"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:147
+msgid "From Top"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:148
+msgid "From Left"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:149
+msgid "From Right"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:154
+msgid "Minimum Height in Pixels"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:155
+msgid "Set to 0 for no minimum height."
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:174
+msgid "Image Size"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:191
+msgid "Enlarge on Hover"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:203
+msgid "No events match the current settings."
+msgstr ""
+
+#: assets/scripts/blocks/locations/edit.tsx:30
+msgid "Locations Settings"
+msgstr ""
+
+#: assets/scripts/blocks/map/edit.tsx:97
+msgid "Height in Pixels"
+msgstr ""
+
+#: assets/scripts/blocks/map/edit.tsx:98
+msgid "Set to 0 for the default height."
+msgstr ""
+
+#: assets/scripts/blocks/map/edit.tsx:141
+msgid "Text for All Options"
+msgstr ""
+
+#: assets/scripts/blocks/map/edit.tsx:142
+msgid "Leave empty to use the default text."
+msgstr ""
+
+#: assets/scripts/blocks/map/edit.tsx:167
+msgid "No events with a location match the current settings."
+msgstr ""
+
+#: assets/scripts/blocks/organizers/edit.tsx:28
+msgid "Organizers Settings"
+msgstr ""
