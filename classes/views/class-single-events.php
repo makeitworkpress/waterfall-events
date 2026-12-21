@@ -72,7 +72,6 @@ class Single_Events extends \Waterfall_Events\Base {
     public function body_class( $classes ) {
 
         if( is_singular('events') ) {
-            $this->refresh_layout();
             $classes[]= 'wfe-components-' . sanitize_html_class( $this->layout['events_components_style'] );
         }
 
@@ -104,8 +103,6 @@ class Single_Events extends \Waterfall_Events\Base {
         if( ! $this->rendering_queried_event() ) {
             return;
         }
-
-        $this->refresh_layout();
 
         $components = apply_filters( 'wfe_single_components', self::COMPONENTS, $position );
 

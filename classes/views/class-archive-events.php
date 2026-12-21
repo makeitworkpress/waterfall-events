@@ -61,8 +61,6 @@ class Archive_Events extends \Waterfall_Events\Base {
      */
     private function get_display() {
 
-        $this->refresh_layout();
-
         $display = $this->layout['events_archive_display'];
 
         return in_array($display, ['default', 'events', 'map', 'calendar'], true) ? $display : 'default';
@@ -83,8 +81,6 @@ class Archive_Events extends \Waterfall_Events\Base {
         if( ! $query->is_post_type_archive('events') && ! $query->is_tax( wfe_get_taxonomies() ) ) {
             return;
         }
-
-        $this->refresh_layout();
 
         // A sorting given in the url, such as by the archive filter, takes precedence
         if( $this->layout['events_archive_sort'] && ! $query->get('orderby') ) {

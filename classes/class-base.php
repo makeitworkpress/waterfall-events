@@ -43,11 +43,11 @@ abstract class Base {
         $this->apply_hooks( $this->filters, 'filter' );
 
         /**
-         * Our classes are constructed on after_setup_theme, while the customizer only applies the previewed values on wp_loaded.
-         * Hence, the data is loaded again before the page is rendered, so the customizer preview reflects the changed settings.
+         * Our classes are constructed on after_setup_theme, while the customizer only applies the previewed values on wp_loaded (priority 10).
+         * Hence, the data is loaded again right after that, before the query and the page are set up, so the preview reflects the changed settings.
          */
         if( is_customize_preview() ) {
-            add_action( 'wp', [$this, 'refresh_data'], 0 );
+            add_action( 'wp_loaded', [$this, 'refresh_data'], 20 );
         }
 
     }
@@ -69,20 +69,10 @@ abstract class Base {
 
     /**
      * Reloads the layout values in the customizer preview.
-     * The data is already reloaded on wp by refresh_data, so this is only kept for views and extensions that call it.
+     *
+     * @deprecated 0.1.10 The data is reloaded automatically by refresh_data in the customizer preview.
      */
-    protected function refresh_layout() {
-
-        static $refreshed = [];
-
-        if( ! is_customize_preview() || isset($refreshed[static::class]) || did_action('wp') ) {
-            return;
-        }
-
-        $this->layout               = wfe_get_layout();
-        $refreshed[static::class]   = true;
-
-    }
+    protected function refresh_layout() {}
 
     /**
      * Applies filters and actions
