@@ -25,8 +25,8 @@ $configurations = [
      * Plugin::register_assets() and only loaded by the components that need them.
      */
     'enqueue'   => [
-        'styles'        => ['handle' => 'wfe-style', 'src' => WFE_URI . 'assets/css/waterfall-events.min.css', 'ver' => WFE_VERSION],
-        'scripts'       => ['handle' => 'wfe-admin-scripts', 'src' => WFE_URI . 'assets/js/wfe-admin.min.js', 'deps' => ['wp-editor'], 'context' => 'block-editor', 'ver' => WFE_VERSION]
+        'wfe-style'     => ['handle' => 'wfe-style', 'src' => WFE_URI . 'assets/css/waterfall-events.min.css', 'ver' => WFE_VERSION],
+        'wfe-admin-scripts' => ['handle' => 'wfe-admin-scripts', 'src' => WFE_URI . 'assets/js/wfe-admin.min.js', 'deps' => ['wp-editor'], 'context' => 'block-editor', 'ver' => WFE_VERSION]
     ],
     'register' => [
         'post_types' => [
