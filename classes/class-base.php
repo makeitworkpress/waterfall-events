@@ -34,8 +34,7 @@ abstract class Base {
 
     public function __construct() {
 
-        $this->layout   = wfe_parse_layout( get_theme_mod('waterfall_layout') );
-        $this->options  = (array) get_option( 'waterfall_options', [] );
+        $this->load_data();
 
         // Register our hooks
         $this->register();
@@ -43,17 +42,40 @@ abstract class Base {
         $this->apply_hooks( $this->actions );
         $this->apply_hooks( $this->filters, 'filter' );
 
+        /**
+         * Our classes are constructed on after_setup_theme, while the customizer only applies the previewed values on wp_loaded.
+         * Hence, the data is loaded again before the page is rendered, so the customizer preview reflects the changed settings.
+         */
+        if( is_customize_preview() ) {
+            add_action( 'wp', [$this, 'refresh_data'], 0 );
+        }
+
     }
 
     /**
-     * Reloads the layout values. Our classes are constructed on after_setup_theme, while the customizer only applies
-     * the previewed values on wp_loaded. Views should call this before using the layout, so the preview reflects changes.
+     * Loads the customizer layout data, including the defaults of this plugin, and the theme options
+     */
+    private function load_data() {
+        $this->layout   = wfe_parse_layout( get_theme_mod('waterfall_layout') );
+        $this->options  = (array) get_option( 'waterfall_options', [] );
+    }
+
+    /**
+     * Reloads the customizer layout data and the theme options, for example with the values previewed in the customizer
+     */
+    public function refresh_data() {
+        $this->load_data();
+    }
+
+    /**
+     * Reloads the layout values in the customizer preview.
+     * The data is already reloaded on wp by refresh_data, so this is only kept for views and extensions that call it.
      */
     protected function refresh_layout() {
 
         static $refreshed = [];
 
-        if( ! is_customize_preview() || isset($refreshed[static::class]) ) {
+        if( ! is_customize_preview() || isset($refreshed[static::class]) || did_action('wp') ) {
             return;
         }
 
