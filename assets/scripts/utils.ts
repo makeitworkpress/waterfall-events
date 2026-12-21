@@ -1,5 +1,5 @@
 /**
- * Small shared helpers used across the front-end modules.
+ * Small shared helpers used across the front-end components.
  */
 
 /**

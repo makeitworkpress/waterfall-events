@@ -6,8 +6,8 @@
  * are initialized as well. Elements are only initialized once.
  */
 import { ready } from './utils';
-import { calendar } from './modules/calendar';
-import { map } from './modules/map';
+import { calendar } from './components/calendar';
+import { map } from './components/map';
 
 const SELECTOR = '.wfe-map, .wfe-calendar';
 
