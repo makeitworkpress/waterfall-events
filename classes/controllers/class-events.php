@@ -653,10 +653,18 @@ class Events extends \Waterfall_Events\Base {
         $data = [
             'post_content'  => $post->post_content,
             'post_excerpt'  => $post->post_excerpt,
+            'post_password' => $post->post_password, // A copy of a password protected event is protected as well
             'post_status'   => $post->post_status,
             'post_title'    => $post->post_title,
             'post_type'     => 'events'
         ];
+
+        // The publish date is copied, so scheduled events are also scheduled on other sites instead of being published right away.
+        // The date in UTC is converted into the timezone of this site, as this runs while switched to it.
+        if( $post->post_date_gmt && $post->post_date_gmt !== '0000-00-00 00:00:00' ) {
+            $data['post_date_gmt']  = $post->post_date_gmt;
+            $data['post_date']      = get_date_from_gmt( $post->post_date_gmt );
+        }
 
         if( $target_id ) {
             $data['ID'] = $target_id;

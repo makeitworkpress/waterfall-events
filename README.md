@@ -294,7 +294,7 @@ Under *Part Styles*, every block has styles for its parts, such as the title, te
 | `wfe/price` | Price, Currency, Value |
 | `wfe/summary` | Summary, Description, Dates, Days, Times, Date Titles, Recurrence and Timezone, Status, Icons, Registration Button, Registration Button on Hover |
 
-The calendar uses the css custom properties of FullCalendar where it has them, such as for the colors of buttons, events, today and the grid lines, and css for the other styles. The text color of the block also applies to the title, weekdays and day numbers of the calendar. The parts of a block are defined by `Component::get_parts()`, with a css selector and the styles they support. The styles are stored in the `styles` attribute of the block, as `part => [style => value]`, and `Views\Part_Styles` turns them into css for a class that is unique for these styles (`wfe-parts-{hash}`). This css is printed in the head of block themes or in the footer of other themes, and included in the previews of the block editor. Values are validated: colors and gradients have a strict format, and other values are checked with `safecss_filter_attr()`.
+The calendar uses the css custom properties of FullCalendar where it has them, such as for the colors of buttons, events, today and the grid lines, and css for the other styles. The text color of the block also applies to the title, weekdays and day numbers of the calendar. The parts of a block are defined by `Component::get_parts()`, with a css selector and the styles they support. The styles are stored in the `styles` attribute of the block, as `part => [style => value]`, and the Part Styles of WP Components (part of the Waterfall theme, version 4.0 and higher) turn them into css for a class that is unique for these styles (`wpc-parts-{hash}`). This css is printed in the head of block themes or in the footer of other themes, and included in the previews of the block editor. Values are validated: colors and gradients have a strict format, and other values are checked with `safecss_filter_attr()`.
 
 The `style` attribute of blocks holds the block supports of WordPress, so the card or plain style of the details, organizers and locations is the `display_style` attribute in blocks (`Component::BLOCK_ALIASES`). Blocks saved with a `style` such as `plain` keep working, and are converted when they are edited. Elementor widgets still use `style`.
 
@@ -480,6 +480,12 @@ npm run watch        # rebuilds on change, unminified with source maps
 npm run type-check   # tsc --noEmit (esbuild does not type-check)
 ```
 
+The tests cover the dates of repeating events and the copies of events in a multisite network. They run against a local WordPress installation with Waterfall and this plugin active, and remove the data they create:
+
+```sh
+php tests/run.php /path/to/wp-load.php example.local   # the host of the (main) site, required for a multisite
+```
+
 | Source | Output |
 | --- | --- |
 | `assets/scripts/waterfall-events.ts` | `assets/js/waterfall-events.min.js` |
@@ -523,6 +529,8 @@ vendor/                     Composer dependencies
 **0.1.10**
 
 - Blocks support colors with gradients, a background image, typography and borders, and styles for each of their parts, such as the title, text, location, price and button of the items in a list, or the toolbar, buttons, days and events of the calendar (*Part Styles*), with colors, typography, borders and padding. The style attribute of the details, organizers and locations blocks is renamed to `display_style`, as `style` holds the block supports; saved blocks keep working.
+- Part Styles use those of WP Components (Waterfall 4.0 and higher), and their css classes are `wpc-parts-{hash}`. The calendar, map and iCalendar feeds load the data of all events in a few queries, instead of several queries per event.
+- Synchronized copies of events keep the password of the event, and scheduled events stay scheduled on the other sites.
 - The event is added to the JSON-LD graph of the theme, as the main entity of the webpage. Lists of events no longer pass microdata attributes, as WP Components and the theme use JSON-LD.
 - Block templates for single events and the event archives in block themes, such as Waterfall with its block theme enabled. See [Block themes](#block-themes). The `wfe/events` block and the events component support `inherit`, which displays the events of the main query on event archives. Adds the `wfe_block_templates` filter.
 - Gutenberg blocks and Elementor widgets for all components, including the new Add to Calendar component.

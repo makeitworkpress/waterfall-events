@@ -8,6 +8,7 @@
  * which registers the block on the client and renders a preview using ServerSideRender.
  */
 namespace Waterfall_Events\Views;
+use MakeitWorkPress\WP_Components\Parts;
 
 defined( 'ABSPATH' ) or die( 'Go eat veggies!' );
 
@@ -182,23 +183,24 @@ class Blocks {
             return '';
         }
 
-        // The styles of the parts of the block, such as the title or button of the items in a list
-        $parts = Part_Styles::get( $class::get_parts(), isset($attributes['styles']) ? $attributes['styles'] : [] );
+        // The styles of the parts of the block, such as the title or button of the items in a list. These use the Part Styles of
+        // WP Components, which is part of the Waterfall theme (version 4.0 and higher).
+        $parts = class_exists(Parts::class) ? Parts::get( $class::get_parts(), isset($attributes['styles']) ? $attributes['styles'] : [] ) : ['class' => '', 'css' => ''];
 
-        return Part_Styles::output( $parts['css'] ) . '<div ' . get_block_wrapper_attributes( ['class' => 'wfe-block wfe-block-' . $name . $parts['class']] ) . '>' . $output . '</div>';
+        return ( $parts['css'] ? Parts::output( $parts['css'] ) : '' ) . '<div ' . get_block_wrapper_attributes( ['class' => trim('wfe-block wfe-block-' . $name . ' ' . $parts['class'])] ) . '>' . $output . '</div>';
     }
 
     /**
-     * Returns the stylable parts of each block for the block editor
+     * Returns the stylable parts of each block for the Part Styles panel in the block editor
      *
-     * @return array The parts, as block name => part => ['label' => '', 'type' => '']
+     * @return array The parts, as block name => part => ['label', 'selector', 'supports', 'variables', 'properties']
      */
     private static function get_parts_data() {
         $data = [];
 
         foreach( self::COMPONENTS as $name => $class ) {
             if( class_exists($class) && $class::get_parts() ) {
-                $data[$name] = $class::get_parts();
+                $data['wfe/' . $name] = Parts::normalize( $class::get_parts() );
             }
         }
 
@@ -247,16 +249,16 @@ class Blocks {
             'imageSizes'    => self::to_options( function_exists('wf_get_image_sizes') ? wf_get_image_sizes() : [] ),
             'network'       => wfe_network_source_enabled(),
             'periods'       => self::to_options( wfe_get_period_options() ),
-            'sorts'         => self::to_options( wfe_get_sort_options() ),
-            'parts'         => self::get_parts_data()
+            'sorts'         => self::to_options( wfe_get_sort_options() )
         ];
 
         wp_add_inline_script( 'wfe-blocks-data', 'window.wfeBlocks = ' . wfe_json( $data ) . ';', 'before' );
 
-        // The styles of the Part Styles panel in the block settings
-        wp_register_style( 'wfe-editor-ui', false, [], WFE_VERSION );
-        wp_enqueue_style( 'wfe-editor-ui' );
-        wp_add_inline_style( 'wfe-editor-ui', '.wfe-part-item{grid-column:1/-1}.wfe-part-item .components-dropdown{display:block;width:100%}.wfe-part-toggle.components-button{width:100%;gap:8px;justify-content:flex-start;box-shadow:inset 0 0 0 1px #ddd}.wfe-part-swatch{flex-shrink:0;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}.wfe-part-label{flex:1;text-align:left}.wfe-part-count{min-width:18px;padding:0 5px;border-radius:9px;background:#1e1e1e;color:#fff;font-size:11px;line-height:18px;text-align:center}.wfe-part-controls{display:grid;gap:16px;width:260px}' );
+        // The Part Styles panel of WP Components, with the parts of these blocks
+        if( class_exists(Parts::class) && wp_script_is('wpc-part-styles', 'registered') ) {
+            wp_add_inline_script( 'wfe-blocks-data', 'window.wpcParts = Object.assign(window.wpcParts || {}, ' . wfe_json( self::get_parts_data() ) . ');', 'before' );
+            wp_enqueue_script( 'wpc-part-styles' );
+        }
 
     }
 

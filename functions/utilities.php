@@ -521,7 +521,7 @@ function wfe_get_event_locations( $id ) {
 
     if( ! $locations ) {
 
-        $terms = wp_get_post_terms( $id, 'events_location' );
+        $terms = get_the_terms( $id, 'events_location' ); // Uses the term cache, unlike wp_get_post_terms()
 
         foreach( is_array($terms) ? $terms : [] as $term ) {
             $meta           = get_term_meta( $term->term_id, 'wfe_location_meta', true );

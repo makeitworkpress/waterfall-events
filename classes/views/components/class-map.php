@@ -231,12 +231,19 @@ class Map extends Component {
 
         $events = get_posts( apply_filters('wfe_map_query_args', $args, $this->params) );
 
+        // Loads the posts, their meta and terms in a few queries, instead of several queries for each event
+        _prime_post_caches( array_map('intval', $events), true, true );
+
+        // The terms of an event as id => name, from the cache loaded above
+        $terms_of = function( $id, $taxonomy ) {
+            $terms = get_the_terms( $id, $taxonomy );
+            return is_array($terms) ? wp_list_pluck( $terms, 'name', 'term_id' ) : [];
+        };
+
         foreach( $events as $id ) {
 
-            $categories = wp_get_post_terms( $id, 'events_category', ['fields' => 'id=>name'] );
-            $categories = is_array($categories) ? $categories : [];
-            $tags       = wp_get_post_terms( $id, 'events_tag', ['fields' => 'id=>name'] );
-            $tags       = is_array($tags) ? $tags : [];
+            $categories = $terms_of( $id, 'events_category' );
+            $tags       = $terms_of( $id, 'events_tag' );
             $dates      = new Dates( ['post_id' => $id] );
             $location   = get_post_meta( $id, 'wfe_location', true );
             $location   = ( is_array($location) ? $location : [] ) + ['icon' => get_post_meta($id, 'wfe_location_icon', true), 'name' => ''];
@@ -245,7 +252,7 @@ class Map extends Component {
             // Reformat location and icon data if we have an events_location term
             if( empty($location['lat']) || empty($location['lng']) ) {
 
-                $location_terms = wp_get_post_terms( $id, 'events_location', ['fields' => 'id=>name'] );
+                $location_terms = $terms_of( $id, 'events_location' );
 
                 if( is_array($location_terms) ) {
                     foreach( $location_terms as $term_id => $term_name ) {

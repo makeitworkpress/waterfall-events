@@ -7,7 +7,6 @@ export interface Option {
 }
 
 export interface BlocksData {
-    parts: Option[];
     columns: Option[];
     gaps: Option[];
     imageSizes: Option[];

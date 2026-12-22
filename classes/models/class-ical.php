@@ -38,6 +38,9 @@ class Ical {
 
         $calendar = new self();
 
+        // Loads the posts, their meta and terms in a few queries, instead of several queries for each event
+        _prime_post_caches( array_map('intval', $ids), true, true );
+
         foreach( $ids as $id ) {
             $calendar->add_event( (int) $id );
         }

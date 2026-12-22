@@ -314,7 +314,8 @@ class Events extends Component {
         if( $meta_location['city'] || $meta_location['country'] ) {
             $location = $meta_location['city'] ? $meta_location['city'] : $meta_location['country'];
         } else {
-            $term_locations = wp_get_post_terms( $id, 'events_location', ['fields' => 'names'] );
+            $term_locations = get_the_terms( $id, 'events_location' ); // Uses the term cache of the query, unlike wp_get_post_terms()
+            $term_locations = is_array($term_locations) ? wp_list_pluck( $term_locations, 'name' ) : [];
 
             if( is_array($term_locations) && $term_locations ) {
                 $location = implode( ', ', $term_locations );

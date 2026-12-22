@@ -195,6 +195,9 @@ class Calendar extends Component {
         $statuses   = wfe_get_status_options();
         $lookback   = time() - (int) apply_filters( 'wfe_calendar_recurring_lookback', YEAR_IN_SECONDS );
 
+        // Loads the posts, their meta and terms in a few queries, instead of several queries for each event
+        _prime_post_caches( array_map('intval', $ids), true, true );
+
         foreach( $ids as $id ) {
 
             $schedule   = Schedule::get( $id );
