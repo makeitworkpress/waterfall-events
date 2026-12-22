@@ -9,28 +9,24 @@ defined( 'ABSPATH' ) or die( 'Go eat veggies!' );
  */
 $configurations = [
     'elementor' => [
+        'Waterfall_Events\Views\Elementor\Add_To_Calendar',
         'Waterfall_Events\Views\Elementor\Calendar',
+        'Waterfall_Events\Views\Elementor\Dates',
+        'Waterfall_Events\Views\Elementor\Details',
+        'Waterfall_Events\Views\Elementor\Events',
+        'Waterfall_Events\Views\Elementor\Locations',
         'Waterfall_Events\Views\Elementor\Map',
-        'Waterfall_Events\Views\Elementor\Events'
+        'Waterfall_Events\Views\Elementor\Organizers',
+        'Waterfall_Events\Views\Elementor\Price',
+        'Waterfall_Events\Views\Elementor\Summary'
     ],
+    /**
+     * The styles of all components are loaded on the front-end. The scripts for maps and calendars are registered in
+     * Plugin::register_assets() and only loaded by the components that need them.
+     */
     'enqueue'   => [
-        'styles'        => ['handle' => 'wfe-style', 'src' => WFE_URI . 'assets/css/waterfall-events.min.css'], 
-        'localize'      =>[
-            'handle'        => 'wfe-scripts', 
-            'localize'      => [
-                'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
-                'debug'         => WP_DEBUG,
-                'nonce'         => wp_create_nonce( 'we-love-good-events' ),
-                'url'           => WFE_URI
-            ], 
-            'name'          => 'wfe',
-            'src'           => WFE_URI . 'assets/js/waterfall-events.min.js',
-        ],
-        'cluster'       => ['handle' => 'wfe-markercluster', 'src' => WFE_URI . 'assets/vendor/markercluster/index.min.js'],
-        'calendar'      => ['handle' => 'wfe-fullcalendar', 'src' => WFE_URI . 'assets/vendor/fullcalendar/main.min.js'],
-        'locales'       => ['handle' => 'wfe-fullcalendar-locales', 'src' => WFE_URI . 'assets/vendor/fullcalendar/locales-all.min.js'],
-        'calendar_css'  => ['handle' => 'wfe-fullcalendar-css', 'src' => WFE_URI . 'assets/vendor/fullcalendar/main.min.css'],
-        'scripts'       => ['handle' => 'wfe-admin-scripts', 'src' => WFE_URI . 'assets/js/wfe-admin.min.js',  'deps' => ['wp-editor'], 'context' => 'block-editor']
+        'wfe-style'     => ['handle' => 'wfe-style', 'src' => WFE_URI . 'assets/css/waterfall-events.min.css', 'ver' => WFE_VERSION],
+        'wfe-admin-scripts' => ['handle' => 'wfe-admin-scripts', 'src' => WFE_URI . 'assets/js/wfe-admin.min.js', 'deps' => ['wp-editor'], 'context' => 'block-editor', 'ver' => WFE_VERSION]
     ],
     'register' => [
         'post_types' => [

@@ -1,33 +1,104 @@
 <?php
 /**
- * Displays the details for a single event
+ * Displays the details for a single event, such as the dates, price, terms, website and registration button
  */
 namespace Waterfall_Events\Views\Components;
-use WP_Post as WP_Post;
 
 defined( 'ABSPATH' ) or die( 'Go eat veggies!' );
 
 class Details extends Component {
 
+    /**
+     * The block settings
+     * @access public
+     */
+    public static $block = [
+        'title'         => 'Event Details',
+        'description'   => 'Displays the dates, price, categories, tags, website and registration button of an event.',
+        'icon'          => 'info-outline',
+        'keywords'      => ['details', 'information', 'dates', 'price', 'event']
+    ];
+
+    /**
+     * The parts of the block that can be styled, see Component::get_parts()
+     *
+     * @return array The parts
+     */
+    public static function get_parts() {
+        return self::card_parts() + [
+            'items'         => self::part( __('Items', 'wfe'), '.wfe-details-item', ['color', 'typography', 'background', 'border', 'spacing'] ),
+            // As specific as the links of the card, and defined after them, so these styles take precedence
+            'terms'         => self::part( __('Categories and Tags', 'wfe'), '.wfe-single-info .atom-termlist-item a', self::PART_TEXT )
+        ] + self::dates_parts() + self::price_parts() + self::icon_register_parts() + self::calendar_links_parts();
+    }
+
+    /**
+     * The attributes for blocks and widgets
+     *
+     * @return array
+     */
+    public static function get_atts() {
+        return [
+            'post_id'           => ['type' => 'integer', 'default' => 0, 'min' => 0],     // The event, defaults to the current post
+            'title'             => ['type' => 'string', 'default' => ''],                 // Defaults to the customizer setting
+            'titles'            => ['type' => 'boolean', 'default' => true],              // Show the titles above each detail
+            'style'             => ['type' => 'string', 'default' => 'card', 'enum' => ['card', 'plain']],
+            'dates'             => ['type' => 'boolean', 'default' => true],
+            'price'             => ['type' => 'boolean', 'default' => true],
+            'categories'        => ['type' => 'boolean', 'default' => true],
+            'tags'              => ['type' => 'boolean', 'default' => true],
+            'website'           => ['type' => 'boolean', 'default' => true],
+            'register'          => ['type' => 'boolean', 'default' => true],
+            'register_label'    => ['type' => 'string', 'default' => ''],                 // Defaults to the label of the event or the customizer
+            'attendance'        => ['type' => 'boolean', 'default' => true],              // Show if the event is online, with the link to join
+            'calendar'          => ['type' => 'boolean', 'default' => true],              // Show links to add the event to a calendar
+            'upcoming'          => ['type' => 'integer', 'default' => 1, 'min' => 1, 'max' => 50] // The number of upcoming dates of recurring events
+        ];
+    }
+
+    /**
+     * Converts the attributes into parameters
+     *
+     * @param array $attributes The sanitized attributes
+     * @return array
+     */
+    protected static function attributes_to_params( $attributes ) {
+
+        if( $attributes['title'] === '' ) {
+            unset($attributes['title']);
+        }
+
+        $attributes['class'] = $attributes['style'] === 'card' ? 'wfe-card' : 'wfe-plain';
+        unset($attributes['style']);
+
+        return $attributes;
+
+    }
+
     protected function initialize() {
 
         // Parameters
         $this->params = wp_parse_args( $this->params, [
+            'attendance'        => true,
+            'attendance_title'  => __('Attendance', 'wfe'),
+            'calendar'          => false,
+            'calendar_title'    => __('Add to Calendar', 'wfe'),
             'categories'        => true,
             'categories_title'  => __('Event Category', 'wfe'),
             'class'             => 'wfe-card', // Optional display class
             'dates'             => true,
-            'dates_title'       => __('Event Date', 'wfe'),  
-            'post_id'           => 0, // POST ID                  
+            'dates_title'       => __('Event Date', 'wfe'),
+            'post_id'           => 0, // The event, defaults to the current post
             'price'             => true,
             'price_title'       => __('Event Price', 'wfe'),
             'register'          => true,
-            'register_label'    => __('Register', 'wfe'),            
-            'register_title'    => __('Event Registration', 'wfe'),            
+            'register_label'    => '',
+            'register_title'    => __('Event Registration', 'wfe'),
             'tags'              => true,
             'tags_title'        => __('Event Tags', 'wfe'),
-            'title'             => __('Details', 'wfe'),
+            'title'             => $this->layout['events_details_title'],
             'titles'            => true, // Show titles or not
+            'upcoming'          => 1, // The number of upcoming dates of recurring events
             'website'           => true,
             'website_title'     => __('Event Website', 'wfe')
         ] );
@@ -39,22 +110,23 @@ class Details extends Component {
      */
     protected function format() {
 
-        if( $this->params['post_id'] ) {
-            $id = $this->params['post_id'];
-        } else {
-            global $post;
-            $id = $post->ID;
+        $id = $this->get_event_id( $this->params['post_id'] );
+
+        if( ! $id ) {
+            return;
         }
 
         /**
          * Default props
          */
         $this->props    = [
+            'attendance'    => false,
+            'calendar'      => false,
             'class'     => $this->params['class'],
-            'dates'     => false, 
-            'price'     => false,  
-            'terms'     => false,  
-            'website'   => false, 
+            'dates'     => false,
+            'price'     => false,
+            'terms'     => false,
+            'website'   => false,
             'register'  => false
         ];
 
@@ -62,8 +134,8 @@ class Details extends Component {
          * Default titles
          */
         if( $this->params['titles'] ) {
-            foreach( ['dates_title', 'price_title', 'register_title', 'title', 'website_title'] as $prop ) {
-                $this->props[$prop]   = $this->params[$prop];  
+            foreach( ['attendance_title', 'calendar_title', 'dates_title', 'price_title', 'register_title', 'title', 'website_title'] as $prop ) {
+                $this->props[$prop] = $this->params[$prop];
             }
         }
 
@@ -71,66 +143,97 @@ class Details extends Component {
          * Dates
          */
         if( $this->params['dates'] ) {
-            $this->props['dates'] = (new Dates())->render(false);
+            $this->props['dates'] = (new Dates(['post_id' => $id, 'upcoming' => max(1, (int) $this->params['upcoming'])] + $this->untrusted()))->render(false);
+        }
+
+        /**
+         * Online events
+         */
+        if( $this->params['attendance'] ) {
+            $this->props['attendance'] = self::get_attendance( $id );
+        }
+
+        /**
+         * Add to calendar
+         */
+        if( $this->params['calendar'] ) {
+            $this->props['calendar'] = (new Add_To_Calendar(['post_id' => $id] + $this->untrusted()))->render(false);
         }
 
         /**
          * Price
          */
         if( $this->params['price'] ) {
-            $this->props['price'] = (new Price())->render(false);
-        } 
-        
+            $this->props['price'] = (new Price(['post_id' => $id] + $this->untrusted()))->render(false);
+        }
+
         /**
          * Register
          */
         if( $this->params['register'] ) {
-            $registration       = get_post_meta($id, 'wfe_registration', true);
-            $registration_label = get_post_meta($id, 'wfe_registration_label', true);
-
-            if( $registration ) {
-                $this->props['register'] = wpc_atom('button', [
-                    'attributes'    => ['class' => 'wfe-registration-btn primary', 'href' => get_post_meta($id, 'wfe_registration', true), 'target' => '_blank'], 
-                    'label'         => $registration_label ? $registration_label : $this->params['register_label']
-                ], false);
-            }
-        }          
+            $this->props['register'] = $this->get_register_button( $id, $this->params['register_label'] );
+        }
 
         /**
          * Related terms to the event
          */
-        if( $this->params['categories'] ) {
-            $taxonomies['events_category'] = [
-                'after'     => '', 
-                'before'    => $this->params['titles'] ? '<h3>' . $this->params['categories_title'] . '</h3>' : '', 
+        $taxonomies = [];
+
+        foreach( ['categories' => 'events_category', 'tags' => 'events_tag'] as $key => $taxonomy ) {
+
+            if( ! $this->params[$key] ) {
+                continue;
+            }
+
+            $taxonomies[$taxonomy] = [
+                'after'     => '',
+                'before'    => $this->params['titles'] ? '<h3>' . esc_html($this->params[$key . '_title']) . '</h3>' : '',
                 'icon'      => '',
-                'schema'    => '', 
+                'schema'    => '',
                 'seperator' => ', '
-            ]; 
+            ];
+
         }
 
-        if( $this->params['tags'] ) {
-            $taxonomies['events_tag'] = [
-                'after'     => '', 
-                'before'    => $this->params['titles'] ? '<h3>' . $this->params['tags_title'] . '</h3>' : '', 
-                'icon'      => '',
-                'schema'    => '', 
-                'seperator' => ', '
-            ]; 
-        }
-
-        if( isset($taxonomies) && $taxonomies ) {
-            $this->props['terms'] = wpc_atom('termlist', ['taxonomies' => $taxonomies], false);
+        if( $taxonomies ) {
+            $this->props['terms'] = wpc_atom( 'termlist', ['id' => $id, 'taxonomies' => $taxonomies], false );
         }
 
         /**
          * The event website (external)
          */
         if( $this->params['website'] ) {
-            $link                   = esc_url(get_post_meta($id, 'wfe_website', true));
-            $this->props['website'] = $link ? '<a href="' . $link  . '" target="_blank" title="' . $this->params['website_title'] . '">' . $link . '</a>' : '';
+            $link                   = esc_url( (string) get_post_meta($id, 'wfe_website', true) );
+            $label                  = untrailingslashit( preg_replace('/^https?:\/\/(www\.)?/i', '', $link) );
+            $this->props['website'] = $link ? '<a href="' . $link  . '" target="_blank" rel="noopener" title="' . esc_attr($this->params['website_title']) . '">' . esc_html( $label ? $label : $link ) . '</a>' : '';
         }
-    
+
+    }
+
+    /**
+     * Returns how an online event is attended, with the link to join. Empty for events on location.
+     *
+     * @param int $id The ID of the event
+     * @return string The HTML
+     */
+    public static function get_attendance( $id ) {
+
+        $attendance = wfe_get_event_attendance( $id );
+
+        if( $attendance === 'offline' ) {
+            return '';
+        }
+
+        $labels = ['online' => __('Online event', 'wfe'), 'mixed' => __('Online and on location', 'wfe')];
+        $url    = esc_url( (string) get_post_meta($id, 'wfe_online_url', true) );
+        $html   = '<span class="wfe-attendance wfe-attendance-' . esc_attr($attendance) . '"><i class="fas fa-video" aria-hidden="true"></i>' . esc_html($labels[$attendance]) . '</span>';
+
+        if( $url ) {
+            $html .= ' <a class="wfe-attendance-link" href="' . $url . '" target="_blank" rel="noopener nofollow">' . esc_html__('Join online', 'wfe') . '</a>';
+        }
+
+        return $html;
+
     }
 
 }

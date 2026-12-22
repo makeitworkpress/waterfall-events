@@ -1,8 +1,8 @@
 /**
- * Shapes of the configuration objects that the PHP components print into the footer.
+ * Shapes of the configuration objects that the PHP components print as JSON in the
+ * `data-wfe-config` attribute of their element.
  *
- * The map component prints `wfeMap{id}` (see Views\Components\Map::echo_config_JS) and the
- * calendar component prints `wfeCalendar{id}` (see Views\Components\Calendar::echo_config_JS).
+ * See Views\Components\Map::get_config() and Views\Components\Calendar::format().
  * Keep these definitions in sync with those methods.
  */
 
@@ -28,6 +28,7 @@ export interface MarkerInfoWindow {
     locationName: string;
     number: string;
     postalCode: string;
+    status?: string;
     street: string;
     tags: string[];
     title: string;
@@ -44,16 +45,13 @@ export interface MapMarker {
     tags: number[];
 }
 
-/**
- * The map configuration. Note that `cluster`, `fit`, `clusterGridSize` and `clusterIconPath`
- * arrive as strings, because they originate from Elementor switcher and slider controls.
- */
+/** The map configuration. */
 export interface MapConfig {
     center: google.maps.LatLngLiteral;
-    cluster: boolean | string;
-    clusterGridSize: string;
+    cluster: boolean;
+    clusterGridSize: number;
     clusterIconPath: string;
-    fit: boolean | string;
+    fit: boolean;
     markers: MapMarker[];
     styles: google.maps.MapTypeStyle[];
     zoom: number;
@@ -74,6 +72,7 @@ export interface CalendarEvent {
 /** The calendar configuration. */
 export interface CalendarConfig {
     events: CalendarEvent[];
+    firstDay: number;
     initialView: string;
     locale: string;
 }

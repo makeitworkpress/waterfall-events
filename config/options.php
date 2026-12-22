@@ -27,14 +27,29 @@ $options = [
                         'title'         => __('Cluster Icons Custom Path', 'wfe'),
                         'type'          => 'input',                        
                         'subtype'       => 'url'                    
-                    ],                            
+                    ],
+                    [
+                        'columns'       => 'half',
+                        'description'   => __('The format of event dates, such as j F Y. Leave empty to use the date format of the site.', 'wfe'),
+                        'id'            => 'events_date_format',
+                        'title'         => __('Date Format for Events', 'wfe'),
+                        'type'          => 'input'
+                    ],
+                    [
+                        'columns'       => 'half',
+                        'description'   => __('The format of event times, such as H:i. Leave empty to use the time format of the site.', 'wfe'),
+                        'id'            => 'events_time_format',
+                        'title'         => __('Time Format for Events', 'wfe'),
+                        'type'          => 'input'
+                    ],
                 ]
             ]                                       
         ]                    
     ]
 ];
 
-if( is_super_admin() && is_multisite() ) {
+// Network features are only available to super admins
+if( is_multisite() && is_super_admin() ) {
     $options['fields']['sections']['events_general']['fields'][] = [
         'columns'       => 'half',
         'id'            => 'events_enable_syncing',

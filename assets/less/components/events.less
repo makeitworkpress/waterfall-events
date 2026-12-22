@@ -1,0 +1,59 @@
+// main: ../waterfall-events.less
+.wfe-events {
+  &.molecule-posts-list .molecule-post {
+    .entry-image {
+      margin-bottom: 1.5rem !important;  
+      &.components-right-float {
+        margin-bottom: 0 !important;
+        margin-left: 16px !important;
+      }
+      &.components-left-float {
+        margin-bottom: 0 !important;
+        margin-right: 16px !important;
+      } 
+      img {
+        margin-bottom: 0;
+      }         
+    }    
+  }
+  .entry-footer {
+    align-items: baseline;
+    display: flex;
+    font-size: .8em;
+  }
+  .wfe-events-item-location {
+    margin: 0 @grid-space*0.5 @grid-space*0.25 0;  
+    i {
+      .wfe-icon();
+    }
+  }
+  .wfe-details-items {
+    align-items: baseline;
+    .wfe-details-item {
+      margin: 0 @grid-space*0.5 @grid-space*0.25 0;
+      width: auto;
+      .wfe-dates {
+        font-size: 1em;
+        margin-bottom: 0;
+      }
+      .wfe-registration-btn {
+        padding: 8px 16px;
+      }
+    } 
+  } 
+}
+/**
+ * The appear animation hides posts until ScrollReveal reveals them on page load. ScrollReveal does not run for previews that the
+ * block editor and Elementor editor render later, so events are always visible there.
+ */
+.wfe-block-wrapper,
+.elementor-editor-active {
+  .wfe-events {
+    .components-bottom-appear,
+    .components-left-appear,
+    .components-right-appear,
+    .components-top-appear {
+      visibility: visible;
+    }
+  }
+}

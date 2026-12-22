@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Displays an in between section with a document, for use in the articles itself
+ * Elementor widget for a list or grid of events
  */
 
 namespace Waterfall_Events\Views\Elementor;
@@ -11,8 +11,14 @@ use Elementor\Controls_Manager as Controls_Manager;
 
 defined('ABSPATH') or die('Go eat veggies!');
 
-class Events extends Elementor\Widget_Base
+class Events extends Widget
 {
+
+	/**
+	 * The component rendered by this widget
+	 * @access protected
+	 */
+	protected static $component = 'Waterfall_Events\Views\Components\Events';
 
 	/**
 	 * Retrieves the name for the widget
@@ -44,15 +50,6 @@ class Events extends Elementor\Widget_Base
 		return 'eicon-post-list';
 	}
 
-	/**
-	 * Name for the category used
-	 *
-	 * @return string Category name
-	 */
-	public function get_categories()
-	{
-		return ['waterfall-widgets'];
-	}
 
 	/**
 	 * Registers the custom widget controls. 
@@ -254,11 +251,16 @@ class Events extends Elementor\Widget_Base
 				'default'   	  => 'event_date',
 				'options'  	    => [
 					'event_date' 		=> __('By Event Date', 'wfe'),
+					'event_date_desc' 	=> __('By Event Date, Newest First', 'wfe'),
 					'post_date' 		=> __('By Publication Date', 'wfe'),
 					'title' 				=> __('By Event Title', 'wfe')
 				]
 			]
 		);
+
+		$this->add_select('period', __('Period', 'wfe'), wfe_get_period_options(), __('Only show upcoming or past events.', 'wfe'));
+		$this->add_multiple('filter_categories', __('Categories', 'wfe'), self::get_term_options('events_category'), __('Only show events in these categories.', 'wfe'));
+		$this->add_multiple('filter_tags', __('Tags', 'wfe'), self::get_term_options('events_tag'), __('Only show events with these tags.', 'wfe'));
 
 		$this->end_controls_section();
 
@@ -304,7 +306,7 @@ class Events extends Elementor\Widget_Base
 				'label' 		=> __('Event Minimum Height', 'wfe'),
 				'type' 			=> Controls_Manager::SLIDER,
 				'range'     => ['px' => ['min' => 0, 'max' => 1000]],
-				'selector' 	=> [
+				'selectors' 	=> [
 					'{{WRAPPER}} .wfe-events .molecule-post' => 'min-height: {{SIZE}}{{UNIT}};',
 				],
 				'separator' => 'before'
@@ -446,7 +448,7 @@ class Events extends Elementor\Widget_Base
 		$this->add_control(
 			'title_color',
 			[
-				'label'     => __('Title Color', 'plugin-domain'),
+				'label'     => __('Title Color', 'wfe'),
 				'type'      => \Elementor\Controls_Manager::COLOR,
 				'selectors' => [
 					'{{WRAPPER}} .wfe-events .entry-title a' => 'color: {{VALUE}};',
@@ -466,7 +468,7 @@ class Events extends Elementor\Widget_Base
 		$this->add_control(
 			'excerpt_color',
 			[
-				'label'     => __('Excerpt Color', 'plugin-domain'),
+				'label'     => __('Excerpt Color', 'wfe'),
 				'type'      => \Elementor\Controls_Manager::COLOR,
 				'selectors' => [
 					'{{WRAPPER}} .wfe-events .entry-content' => 'color: {{VALUE}};',
@@ -487,7 +489,7 @@ class Events extends Elementor\Widget_Base
 		$this->add_control(
 			'details_color',
 			[
-				'label'     => __('Details Color', 'plugin-domain'),
+				'label'     => __('Details Color', 'wfe'),
 				'type'      => \Elementor\Controls_Manager::COLOR,
 				'selectors' => [
 					'{{WRAPPER}} .wfe-events .entry-footer' => 'color: {{VALUE}};',
@@ -499,7 +501,7 @@ class Events extends Elementor\Widget_Base
 		$this->add_control(
 			'details_link_color',
 			[
-				'label'     => __('Details Link Color', 'plugin-domain'),
+				'label'     => __('Details Link Color', 'wfe'),
 				'type'      => \Elementor\Controls_Manager::COLOR,
 				'selectors' => [
 					'{{WRAPPER}} .wfe-events .entry-footer a' => 'color: {{VALUE}};',
@@ -510,7 +512,7 @@ class Events extends Elementor\Widget_Base
 		$this->add_control(
 			'details_icon_color',
 			[
-				'label'     => __('Details Icon Color', 'plugin-domain'),
+				'label'     => __('Details Icon Color', 'wfe'),
 				'type'      => \Elementor\Controls_Manager::COLOR,
 				'selectors' => [
 					'{{WRAPPER}} .wfe-events .entry-footer i' => 'color: {{VALUE}};',
@@ -531,61 +533,33 @@ class Events extends Elementor\Widget_Base
 	}
 
 	/**
-	 * Renders the output of the widget
+	 * Returns the settings that are passed to the component. The posts_per_page and image_size keys are kept for
+	 * existing widgets.
+	 *
+	 * @return array The settings
 	 */
-	protected function render()
+	protected function get_component_settings()
 	{
 
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
-		$events   = new \Waterfall_Events\Views\Components\Events([
-			'appear'        => $settings['appear'],
-			'categories'    => $settings['categories'],
-			'columns'       => $settings['columns'],
-			'date'          => $settings['date'],
-			'excerpt'       => $settings['excerpt'],
-			'gap'           => $settings['gap'],
-			'image_enlarge' => $settings['image_enlarge'],
-			'image_float'   => $settings['image_float'],
-			'image_size'    => $settings['image_size'],
-			'location'      => $settings['location'],
-			'none'          => $settings['none'],
-			'pagination'    => $settings['pagination'],
-			'price'         => $settings['price'],
-			'query'         => [
-				'posts_per_page'  => $settings['posts_per_page'],
-				'post_status'     => 'publish',
-				'post_type'       => 'events'
-			],
-			'register'      => $settings['register'],
-			'sort'					=> $settings['sort'],
-			'tags'          => $settings['tags'],
-			'title_tag'     => $settings['title_tag'],
-			'view'          => $settings['view']
-		]);
+		if (isset($settings['posts_per_page'])) {
+			$settings['number'] = $settings['posts_per_page'];
+		}
 
-		$events->render();
-	}
+		// Elementor stores the term ids as strings
+		foreach (['filter_categories', 'filter_tags'] as $key) {
+			$settings[$key] = isset($settings[$key]) && is_array($settings[$key]) ? array_map('absint', $settings[$key]) : [];
+		}
 
-	/**
-	 * Render output in the editor.
-	 *
-	 * Written as a Backbone JavaScript template and used to generate the live preview.
-	 *
-	 * @access protected
-	 */
-	protected function _content_template()
-	{
-	}
+		/**
+		 * The appear animation hides events until ScrollReveal reveals them, but ScrollReveal only scans the page when it loads.
+		 * Elementor renders widgets in the editor afterwards, so the events would stay invisible there.
+		 */
+		if ($this->is_edit_mode()) {
+			$settings['appear'] = '';
+		}
 
-	/**
-	 * Render as plain content.
-	 *
-	 * Override the default render behavior, don't render sidebar content.
-	 *
-	 * @access public
-	 */
-	public function render_plain_content()
-	{
+		return $settings;
 	}
 }

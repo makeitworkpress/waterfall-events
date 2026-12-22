@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Displays an in between section with a document, for use in the articles itself
+ * Elementor widget for the events calendar
  */
 
 namespace Waterfall_Events\Views\Elementor;
@@ -11,8 +11,14 @@ use Elementor\Controls_Manager as Controls_Manager;
 
 defined('ABSPATH') or die('Go eat veggies!');
 
-class Calendar extends Elementor\Widget_Base
+class Calendar extends Widget
 {
+
+	/**
+	 * The component rendered by this widget
+	 * @access protected
+	 */
+	protected static $component = 'Waterfall_Events\Views\Components\Calendar';
 
 	/**
 	 * Loads custom front-end script for Elementor
@@ -22,6 +28,16 @@ class Calendar extends Elementor\Widget_Base
 	public function get_script_depends()
 	{
 		return ['wfe-fullcalendar', 'wfe-fullcalendar-locales', 'wfe-scripts'];
+	}
+
+	/**
+	 * Loads the styles of the calendar
+	 *
+	 * @return array Style handles
+	 */
+	public function get_style_depends()
+	{
+		return ['wfe-fullcalendar-css'];
 	}
 
 	/**
@@ -55,15 +71,6 @@ class Calendar extends Elementor\Widget_Base
 	}
 
 
-	/**
-	 * Name for the category used
-	 *
-	 * @return string Category name
-	 */
-	public function get_categories()
-	{
-		return ['waterfall-widgets'];
-	}
 
 	/**
 	 * Registers the custom widget controls. 
@@ -99,23 +106,17 @@ class Calendar extends Elementor\Widget_Base
 			]
 		);
 
-		$events_calendar_multisite_source = wf_get_data('options', ['events_calendar_multisite_source']);
-
-		if( is_multisite() && $events_calendar_multisite_source ) {
-			$this->add_control(
-				'source',
-				[
-					'label'     	  	=> __('Source Multisite Events', 'wfe'),
-					'description'   	=> __('Choose to load all events from a multisite network or the events from the current site.', 'wfe'),
-					'type'      	  	=> Controls_Manager::SELECT,
-					'default'   	  	=> 'local',
-					'options'  	    	=> [
-						'local' 	=> __('Events from this Site', 'wfe'),
-						'network'  	=> __('Events from all Sites', 'wfe')
-					]
-				]
-			);			
+		// Only shown if loading events from the whole network is enabled in the options
+		if (wfe_network_source_enabled()) {
+			$this->add_select('source', __('Source Multisite Events', 'wfe'), [
+				'local' 	=> __('Events from this Site', 'wfe'),
+				'network'  	=> __('Events from all Sites', 'wfe')
+			], __('Choose to load all events from a multisite network or the events from the current site.', 'wfe'));
 		}
+
+		$this->add_text('locale', __('Language', 'wfe'), __('The language code of the calendar, such as nl or en-gb. Defaults to the language of the site.', 'wfe'));
+		$this->add_multiple('categories', __('Categories', 'wfe'), self::get_term_options('events_category'), __('Only show events in these categories.', 'wfe'));
+		$this->add_multiple('tags', __('Tags', 'wfe'), self::get_term_options('events_tag'), __('Only show events with these tags.', 'wfe'));
 
 		$this->end_controls_section();
 
@@ -638,41 +639,24 @@ class Calendar extends Elementor\Widget_Base
 	}
 
 	/**
-	 * Renders the output of the widget
+	 * Returns the settings that are passed to the component. The view key is kept for existing widgets.
+	 *
+	 * @return array The settings
 	 */
-	protected function render() {
+	protected function get_component_settings()
+	{
 
-		$settings = $this->get_settings();
+		$settings 				= $this->get_settings_for_display();
+		$settings['display'] 	= isset($settings['view']) ? $settings['view'] : 'month';
 
-		$calendar   = new \Waterfall_Events\Views\Components\Calendar([
-			'display' 	=> $settings['view'],
-			'source'	=> isset($settings['source']) ? $settings['source'] : 'local'
-		]);
-		$calendar->render();
-
-		// Adds the script tags to expose our configurations to elementor
-		if (\Waterfall_Events\Helper::is_elementor_editor()) {
-			$calendar->echo_config_JS();
+		if (! wfe_network_source_enabled()) {
+			$settings['source'] = 'local';
 		}
-	}
 
-	/**
-	 * Render output in the editor.
-	 *
-	 * Written as a Backbone JavaScript template and used to generate the live preview.
-	 *
-	 * @access protected
-	 */
-	protected function _content_template() {
-	}
+		foreach (['categories', 'tags'] as $key) {
+			$settings[$key] = isset($settings[$key]) && is_array($settings[$key]) ? array_map('absint', $settings[$key]) : [];
+		}
 
-	/**
-	 * Render as plain content.
-	 *
-	 * Override the default render behavior, don't render sidebar content.
-	 *
-	 * @access public
-	 */
-	public function render_plain_content() {
+		return $settings;
 	}
 }
