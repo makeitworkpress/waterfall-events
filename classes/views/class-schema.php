@@ -5,6 +5,7 @@
  * Disabled when structured data is disabled for events in the theme options (scheme_post_types_disable), and can be
  * changed or disabled with the wfe_event_schema filter, for example if an SEO plugin already adds event markup.
  * Recurring events describe their next occurrence, with the recurrence as eventSchedule.
+ * Within the JSON-LD graph of the theme (see WP Components Schema), the event is added as the main entity of the webpage.
  */
 namespace Waterfall_Events\Views;
 use Waterfall_Events\Models\Schedule as Schedule;
@@ -18,7 +19,7 @@ class Schema extends \Waterfall_Events\Base {
      */
     protected function register() {
         $this->actions = [
-            ['wp_head', 'output']
+            ['wp_footer', 'output', 6] // After the theme adds the webpage (priority 5), before the graph is printed (priority 20)
         ];
     }
 
@@ -40,6 +41,23 @@ class Schema extends \Waterfall_Events\Base {
         $schema = apply_filters( 'wfe_event_schema', self::get_schema( get_queried_object_id() ), get_queried_object_id() );
 
         if( ! $schema ) {
+            return;
+        }
+
+        // The event is the main entity of the webpage in the JSON-LD graph of the theme
+        if( class_exists('MakeitWorkPress\WP_Components\Schema') && \MakeitWorkPress\WP_Components\Schema::is_enabled() ) {
+            unset( $schema['@context'] );
+            $schema = ['@id' => get_permalink( get_queried_object_id() ) . '#event'] + $schema;
+            $event  = \MakeitWorkPress\WP_Components\Schema::add( $schema );
+
+            if( $event ) {
+                \MakeitWorkPress\WP_Components\Schema::add( [
+                    '@id'           => \MakeitWorkPress\WP_Components\Schema::current_url() . '#webpage',
+                    '@type'         => 'WebPage',
+                    'mainEntity'    => \MakeitWorkPress\WP_Components\Schema::reference( $event )
+                ] );
+            }
+
             return;
         }
 

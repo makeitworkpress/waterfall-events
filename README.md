@@ -26,6 +26,7 @@ The plugin extends the theme and does not work on its own. It adds its post type
   - [Cron and stored occurrences](#cron-and-stored-occurrences)
   - [Notices for invalid dates](#notices-for-invalid-dates)
 - [Gutenberg blocks](#gutenberg-blocks)
+- [Block themes](#block-themes)
 - [Elementor widgets](#elementor-widgets)
 - [Settings](#settings)
 - [Developers](#developers)
@@ -218,7 +219,7 @@ The links are hidden for cancelled events and for events without upcoming dates.
 
 ### Structured data
 
-`Views\Schema` adds a schema.org [Event](https://schema.org/Event) as JSON-LD to the head of single events. It contains the name, description, URL, image, the start and end of the next (or last) occurrence, `eventStatus`, `eventAttendanceMode`, a `Place` with address and coordinates and/or a `VirtualLocation`, an `Offer` with the price, and the organizers. Recurring events also get an `eventSchedule`.
+`Views\Schema` adds a schema.org [Event](https://schema.org/Event) as JSON-LD to single events. The event is added to the JSON-LD graph of the Waterfall theme (see the Structured data section of WP Components), as the `mainEntity` of the webpage. Without that graph, it is printed as a separate script in the footer. Lists of events are described as a list (`ItemList`) of the events; no microdata is used. It contains the name, description, URL, image, the start and end of the next (or last) occurrence, `eventStatus`, `eventAttendanceMode`, a `Place` with address and coordinates and/or a `VirtualLocation`, an `Offer` with the price, and the organizers. Recurring events also get an `eventSchedule`.
 
 There is no output for password protected events, for events without dates, or when structured data is disabled for the `events` post type in the theme options. Change or remove the data with the `wfe_event_schema` filter, for example when an SEO plugin already adds event markup. Currency symbols are converted to ISO 4217 codes through `wfe_currency_symbols`.
 
@@ -265,7 +266,7 @@ All components are server-rendered blocks in the **Waterfall Events** category, 
 | `wfe/calendar` | Events in a calendar. | `display` (`month`, `week`, `day`, `list`), `locale`, `source` (`local`, `network`), `categories`, `tags` |
 | `wfe/dates` | Dates and times of an event. | `post_id`, `separator`, `summarize`, `upcoming` (1 to 50, default 1), `recurrence`, `status` |
 | `wfe/details` | Event details. | `post_id`, `title`, `titles`, `style` (`card`, `plain`), `dates`, `price`, `categories`, `tags`, `website`, `register`, `register_label`, `attendance`, `calendar`, `upcoming` |
-| `wfe/events` | Events in a list or grid. | `view` (`list`, `grid`), `columns`, `gap`, `number` (1 to 100, default 10), `sort`, `period`, `filter_categories`, `filter_tags`, `pagination`, `none` (text when no events are found), `excerpt`, `location`, `date`, `price`, `categories`, `tags`, `register`, `title_tag`, `image_size`, `image_float`, `image_enlarge`, `appear`, `height` |
+| `wfe/events` | Events in a list or grid. | `inherit` (use the main query on event archives, default false), `view` (`list`, `grid`), `columns`, `gap`, `number` (1 to 100, default 10), `sort`, `period`, `filter_categories`, `filter_tags`, `pagination`, `none` (text when no events are found), `excerpt`, `location`, `date`, `price`, `categories`, `tags`, `register`, `title_tag`, `image_size`, `image_float`, `image_enlarge`, `appear`, `height` |
 | `wfe/locations` | Locations of an event with a map. | `post_id`, `title`, `style`, `map`, `zoom` (1 to 20, default 12) |
 | `wfe/map` | Events on a map. | `lat`, `lng`, `zoom`, `fit`, `cluster`, `clustersize`, `filter_country`, `filter_categories`, `filter_tags`, `country_label`, `categories_label`, `tags_label`, `categories`, `tags`, `period`, `height`, `styles` (JSON) |
 | `wfe/organizers` | Organizers of an event. | `post_id`, `title`, `style` |
@@ -273,6 +274,21 @@ All components are server-rendered blocks in the **Waterfall Events** category, 
 | `wfe/summary` | Description, registration button and dates. | `post_id`, `description`, `register`, `register_label`, `dates` |
 
 `source: network` only works when the network calendar option is enabled. The block editor shows a preview through `ServerSideRender`, including maps and calendars.
+
+## Block themes
+
+When Waterfall runs as a block theme (Block Theme under the theme settings, General), the plugin adds block templates for events. They follow the default lay-out of events in the classic theme, and can be changed in the site editor, under Appearance, Editor, Templates.
+
+| Template | Used for | Contents |
+| --- | --- | --- |
+| Single Event (`single-events`) | Single events | Title and featured image, then the summary, the content, the details, the organizers and the locations. |
+| Events Archive (`archive-events`) | The event archive | The archive title and the events of the archive (`wfe/events` with `inherit`), in a grid with pagination. |
+| Event Category, Tag, Location and Organizer Archive (`taxonomy-events_category`, `taxonomy-events_tag`, `taxonomy-events_location`, `taxonomy-events_organizer`) | The event taxonomies | As the events archive. |
+
+The templates are in `templates/blocks/` and are registered with `register_block_template()`. Templates of the theme or a child theme with the same name take precedence, and changes made in the site editor are saved by WordPress.
+
+- **Components:** within block themes, the components of single events are not added around the content, as the Single Event template contains their blocks. Add, remove or move the blocks, such as Dates, Price or Add to Calendar, to change them.
+- **Customizer:** block themes don't use the customizer, so the plugin does not add its customizer settings there, and the saved settings are not applied. The plugin uses the defaults of the settings instead, such as for the sorting and period of archives. The saved settings are kept, and apply again when the classic theme is used. A map or calendar can be added to the archive templates with the Map and Calendar blocks.
 
 ## Elementor widgets
 
@@ -326,6 +342,7 @@ All defaults are defined in `wfe_get_layout_defaults()` (filter `wfe_layout_defa
 | `wfe_language_path` | `$path` | Path for `load_plugin_textdomain()`. |
 | `waterfall_events_configurations` | `$configurations` | The configuration passed to the theme. Only the keys `register`, `options`, `enqueue` and `elementor` are used. |
 | `wfe_layout_defaults` | `$defaults` | Defaults of all customizer settings. |
+| `wfe_block_templates` | `$templates` | The block templates for block themes, as `slug => ['file', 'title', 'description']`. The file is the name of a template in `templates/blocks/`. |
 | `wfe_components_template_{name}` | `$path` | Absolute path of a component template. |
 | `wfe_components_props_{name}` | `$props`, `$params` | Variables passed to a component template. |
 | `wfe_single_components` | `$components`, `$position` | Components rendered on single events, in order. |
@@ -466,6 +483,7 @@ classes/
     elementor/              The Elementor widgets
 config/                     Post type, fields, options and customizer configurations for the theme
 languages/                  Translation template (wfe.pot)
+templates/blocks/           Block templates for block themes
 templates/components/       Component templates
 templates/archive/          Wrapper for the map or calendar on archives
 assets/
@@ -481,6 +499,8 @@ vendor/                     Composer dependencies
 
 **0.1.10**
 
+- The event is added to the JSON-LD graph of the theme, as the main entity of the webpage. Lists of events no longer pass microdata attributes, as WP Components and the theme use JSON-LD.
+- Block templates for single events and the event archives in block themes, such as Waterfall with its block theme enabled. See [Block themes](#block-themes). The `wfe/events` block and the events component support `inherit`, which displays the events of the main query on event archives. Adds the `wfe_block_templates` filter.
 - Gutenberg blocks and Elementor widgets for all components, including the new Add to Calendar component.
 - Customizer settings for single events (position, content and style of each component) and archives (list, map or calendar display, sorting, period, subscribe link).
 - Recurring events with interval, end date or count, and skipped dates, stored in an occurrences table and extended by a daily cron.

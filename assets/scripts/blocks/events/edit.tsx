@@ -9,6 +9,7 @@ const { InspectorControls } = wp.blockEditor;
 const { PanelBody, RangeControl, SelectControl, TextControl, ToggleControl } = wp.components;
 
 interface EventsAttributes {
+    inherit: boolean;
     view: string;
     columns: string;
     gap: string;
@@ -45,7 +46,7 @@ const TITLE_TAGS = ['h2', 'h3', 'h4', 'h5', 'h6', 'p'].map((tag) => ({ value: ta
 
 export default function Edit({ attributes, setAttributes }: EditProps) {
     const {
-        view, columns, gap, number, sort, period, filter_categories, filter_tags, pagination, none, title_tag,
+        inherit, view, columns, gap, number, sort, period, filter_categories, filter_tags, pagination, none, title_tag,
         image_size, image_float, image_enlarge, appear, height,
     } = attributes;
 
@@ -63,6 +64,12 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         <BlockWrapper>
             <InspectorControls>
                 <PanelBody title={__('Query', 'wfe')} initialOpen={true}>
+                    <ToggleControl
+                        label={__('Use the Current Query', 'wfe')}
+                        help={__('Displays the events of the current archive, such as an event category, with its pagination. Used by the archive templates of the site editor. The other query settings are used where there is no archive, such as in this preview.', 'wfe')}
+                        checked={inherit}
+                        onChange={(value: boolean) => setAttributes({ inherit: value })}
+                    />
                     <RangeControl
                         label={__('Number of Events', 'wfe')}
                         value={number}

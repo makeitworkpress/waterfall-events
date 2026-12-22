@@ -100,7 +100,8 @@ class Single_Events extends \Waterfall_Events\Base {
      */
     private function render_components( $position ) {
 
-        if( ! $this->rendering_queried_event() ) {
+        // The templates of block themes contain the blocks of these components, which can be arranged in the site editor
+        if( wp_is_block_theme() || ! $this->rendering_queried_event() ) {
             return;
         }
 

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: waterfall-events\n"
 "Report-Msgid-Bugs-To: https://github.com/makeitworkpress/waterfall-events/"
 "issues\n"
-"POT-Creation-Date: 2026-12-21 10:37+0100\n"
+"POT-Creation-Date: 2026-12-22 13:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,6 +25,7 @@ msgid ""
 "requires the Waterfall theme (or a child theme of it) to function."
 msgstr ""
 
+#. translators: %d: The number of the day of a multi-day event
 #: classes/controllers/class-events.php:325
 #, php-format
 msgid "Day %d has no valid date and has been ignored."
@@ -40,6 +41,7 @@ msgstr ""
 msgid "end time"
 msgstr ""
 
+#. translators: 1: The number of the day, 2: start time or end time, 3: The entered time
 #: classes/controllers/class-events.php:333
 #, php-format
 msgid ""
@@ -47,6 +49,7 @@ msgid ""
 "and has been ignored."
 msgstr ""
 
+#. translators: 1: start time or end time, 2: The entered time
 #: classes/controllers/class-events.php:350
 #, php-format
 msgid ""
@@ -100,6 +103,8 @@ msgid_plural "Every %d weeks"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %s: A list of weekdays, such as "Tuesday and Thursday"
+#. translators: %s: A date without the year, such as "June 1"
 #: classes/models/class-schedule.php:763 classes/models/class-schedule.php:785
 #, php-format
 msgid "on %s"
@@ -116,6 +121,7 @@ msgid_plural "Every %d months"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %d: The day of the month
 #: classes/models/class-schedule.php:769
 #, php-format
 msgid "on day %d"
@@ -141,6 +147,7 @@ msgstr ""
 msgid "fourth"
 msgstr ""
 
+#. translators: 1: A position such as "second" or "last", 2: A weekday
 #: classes/models/class-schedule.php:779
 #, php-format
 msgid "on the %1$s %2$s"
@@ -162,6 +169,7 @@ msgctxt "Date of yearly events"
 msgid "F j"
 msgstr ""
 
+#. translators: %s: The last date
 #: classes/models/class-schedule.php:790
 #, php-format
 msgid "until %s"
@@ -174,20 +182,53 @@ msgid_plural "%d times"
 msgstr[0] ""
 msgstr[1] ""
 
-#: classes/views/class-archive-events.php:212
+#: classes/views/class-archive-events.php:208
 msgid "Subscribe to these events in your calendar"
 msgstr ""
 
-#: classes/views/class-archive-events.php:213
+#: classes/views/class-archive-events.php:209
 msgid "Download (.ics)"
 msgstr ""
 
-#: classes/views/class-archive-events.php:276
+#: classes/views/class-archive-events.php:272
 msgid "No events with a location are found."
 msgstr ""
 
 #: classes/views/class-blocks.php:65
 msgid "Waterfall Events"
+msgstr ""
+
+#: classes/views/class-templates.php:30
+msgid "Displays the events of an event archive."
+msgstr ""
+
+#: classes/views/class-templates.php:33
+msgid "Single Event"
+msgstr ""
+
+#: classes/views/class-templates.php:33
+msgid ""
+"Displays a single event, with its summary, details, organizers and locations."
+msgstr ""
+
+#: classes/views/class-templates.php:34
+msgid "Events Archive"
+msgstr ""
+
+#: classes/views/class-templates.php:35
+msgid "Event Category Archive"
+msgstr ""
+
+#: classes/views/class-templates.php:36
+msgid "Event Tag Archive"
+msgstr ""
+
+#: classes/views/class-templates.php:37
+msgid "Event Location Archive"
+msgstr ""
+
+#: classes/views/class-templates.php:38
+msgid "Event Organizer Archive"
 msgstr ""
 
 #: classes/views/components/class-add-to-calendar.php:95
@@ -211,16 +252,17 @@ msgid "Apple Calendar or other (.ics)"
 msgstr ""
 
 #: classes/views/components/class-add-to-calendar.php:115
-#: functions/utilities.php:90
+#: functions/utilities.php:91
 msgid "Add to calendar"
 msgstr ""
 
+#. translators: 1: The status of an event, 2: The title of the event
 #: classes/views/components/class-calendar.php:176
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: classes/views/components/class-component.php:367 functions/utilities.php:82
+#: classes/views/components/class-component.php:367 functions/utilities.php:83
 msgid "Register"
 msgstr ""
 
@@ -265,7 +307,7 @@ msgstr ""
 msgid "Online event"
 msgstr ""
 
-#: classes/views/components/class-details.php:214 functions/utilities.php:481
+#: classes/views/components/class-details.php:214 functions/utilities.php:488
 msgid "Online and on location"
 msgstr ""
 
@@ -273,7 +315,7 @@ msgstr ""
 msgid "Join online"
 msgstr ""
 
-#: classes/views/components/class-events.php:142
+#: classes/views/components/class-events.php:163
 msgid "No events are found"
 msgstr ""
 
@@ -649,7 +691,7 @@ msgid "Event Details"
 msgstr ""
 
 #: classes/views/elementor/class-details.php:39 config/customizer.php:42
-#: config/meta.php:462 config/meta.php:508 functions/utilities.php:91
+#: config/meta.php:462 config/meta.php:508 functions/utilities.php:92
 msgid "Details"
 msgstr ""
 
@@ -894,11 +936,11 @@ msgstr ""
 msgid "By Event Date, Newest First"
 msgstr ""
 
-#: classes/views/elementor/class-events.php:255 functions/utilities.php:377
+#: classes/views/elementor/class-events.php:255 functions/utilities.php:384
 msgid "By Publication Date"
 msgstr ""
 
-#: classes/views/elementor/class-events.php:256 functions/utilities.php:378
+#: classes/views/elementor/class-events.php:256 functions/utilities.php:385
 msgid "By Event Title"
 msgstr ""
 
@@ -1065,7 +1107,7 @@ msgid "Event Locations"
 msgstr ""
 
 #: classes/views/elementor/class-locations.php:48 config/customizer.php:44
-#: config/general.php:86 functions/utilities.php:102
+#: config/general.php:86 functions/utilities.php:103
 msgid "Locations"
 msgstr ""
 
@@ -1214,7 +1256,7 @@ msgid "Event Organizers"
 msgstr ""
 
 #: classes/views/elementor/class-organizers.php:39 config/customizer.php:43
-#: config/general.php:103 functions/utilities.php:101
+#: config/general.php:103 functions/utilities.php:102
 msgid "Organizers"
 msgstr ""
 
@@ -2181,68 +2223,48 @@ msgstr ""
 msgid "Enable Multisite Events in Calendar"
 msgstr ""
 
-#: functions/utilities.php:375
+#: functions/utilities.php:382
 msgid "By Event Date (first upcoming first)"
 msgstr ""
 
-#: functions/utilities.php:376
+#: functions/utilities.php:383
 msgid "By Event Date (latest first)"
 msgstr ""
 
-#: functions/utilities.php:389
+#: functions/utilities.php:396
 msgid "All Events"
 msgstr ""
 
-#: functions/utilities.php:390
+#: functions/utilities.php:397
 msgid "Upcoming and Ongoing Events"
 msgstr ""
 
-#: functions/utilities.php:391
+#: functions/utilities.php:398
 msgid "Past Events"
 msgstr ""
 
-#: functions/utilities.php:451
+#: functions/utilities.php:458
 msgid "Scheduled"
 msgstr ""
 
-#: functions/utilities.php:452
+#: functions/utilities.php:459
 msgid "Cancelled"
 msgstr ""
 
-#: functions/utilities.php:453
+#: functions/utilities.php:460
 msgid "Postponed"
 msgstr ""
 
-#: functions/utilities.php:454
+#: functions/utilities.php:461
 msgid "Rescheduled"
 msgstr ""
 
-#: functions/utilities.php:479
+#: functions/utilities.php:486
 msgid "On location"
 msgstr ""
 
-#: functions/utilities.php:480
+#: functions/utilities.php:487
 msgid "Online"
-msgstr ""
-
-#: assets/scripts/blocks/map/edit.tsx:42
-msgid "Countries Filter"
-msgstr ""
-
-#: assets/scripts/blocks/map/edit.tsx:43
-msgid "Categories Filter"
-msgstr ""
-
-#: assets/scripts/blocks/map/edit.tsx:44
-msgid "Tags Filter"
-msgstr ""
-
-#: assets/scripts/blocks/price/edit.tsx:24
-msgid "Price Settings"
-msgstr ""
-
-#: assets/scripts/blocks/summary/edit.tsx:30
-msgid "Summary Settings"
 msgstr ""
 
 #: assets/scripts/blocks/add-to-calendar/edit.tsx:40
@@ -2267,60 +2289,83 @@ msgstr ""
 msgid "Details Settings"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:102
+#: assets/scripts/blocks/events/edit.tsx:68
+msgid "Use the Current Query"
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:69
+msgid ""
+"Displays the events of the current archive, such as an event category, with "
+"its pagination. Used by the archive templates of the site editor. The other "
+"query settings are used where there is no archive, such as in this preview."
+msgstr ""
+
+#: assets/scripts/blocks/events/edit.tsx:109
 msgid "Show Pagination"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:115
+#: assets/scripts/blocks/events/edit.tsx:122
 msgid "Display Type"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:130
+#: assets/scripts/blocks/events/edit.tsx:137
 msgid "Gap"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:142
+#: assets/scripts/blocks/events/edit.tsx:149
 msgid "Appear Animation"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:146
+#: assets/scripts/blocks/events/edit.tsx:153
 msgid "From Bottom"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:147
+#: assets/scripts/blocks/events/edit.tsx:154
 msgid "From Top"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:148
+#: assets/scripts/blocks/events/edit.tsx:155
 msgid "From Left"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:149
+#: assets/scripts/blocks/events/edit.tsx:156
 msgid "From Right"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:154
+#: assets/scripts/blocks/events/edit.tsx:161
 msgid "Minimum Height in Pixels"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:155
+#: assets/scripts/blocks/events/edit.tsx:162
 msgid "Set to 0 for no minimum height."
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:174
+#: assets/scripts/blocks/events/edit.tsx:181
 msgid "Image Size"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:191
+#: assets/scripts/blocks/events/edit.tsx:198
 msgid "Enlarge on Hover"
 msgstr ""
 
-#: assets/scripts/blocks/events/edit.tsx:203
+#: assets/scripts/blocks/events/edit.tsx:210
 msgid "No events match the current settings."
 msgstr ""
 
 #: assets/scripts/blocks/locations/edit.tsx:30
 msgid "Locations Settings"
+msgstr ""
+
+#: assets/scripts/blocks/map/edit.tsx:42
+msgid "Countries Filter"
+msgstr ""
+
+#: assets/scripts/blocks/map/edit.tsx:43
+msgid "Categories Filter"
+msgstr ""
+
+#: assets/scripts/blocks/map/edit.tsx:44
+msgid "Tags Filter"
 msgstr ""
 
 #: assets/scripts/blocks/map/edit.tsx:97
@@ -2345,4 +2390,12 @@ msgstr ""
 
 #: assets/scripts/blocks/organizers/edit.tsx:28
 msgid "Organizers Settings"
+msgstr ""
+
+#: assets/scripts/blocks/price/edit.tsx:24
+msgid "Price Settings"
+msgstr ""
+
+#: assets/scripts/blocks/summary/edit.tsx:30
+msgid "Summary Settings"
 msgstr ""

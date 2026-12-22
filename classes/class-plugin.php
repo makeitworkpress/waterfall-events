@@ -299,7 +299,8 @@ class Plugin {
             'Waterfall_Events\Views\Archive_Events',
             'Waterfall_Events\Views\Blocks',
             'Waterfall_Events\Views\Schema',
-            'Waterfall_Events\Views\Single_Events'
+            'Waterfall_Events\Views\Single_Events',
+            'Waterfall_Events\Views\Templates'
         ];
 
         foreach( $modules as $module ) {
@@ -328,8 +329,8 @@ class Plugin {
             $configurations['options']['options']        = $options;
         }
 
-        // Add customizer settings
-        if( is_customize_preview() ) {
+        // Add customizer settings, which are not used by block themes
+        if( is_customize_preview() && ! wp_is_block_theme() ) {
             require( WFE_PATH . 'config/customizer.php' );
 
             foreach( ['colors_panel' => $colors_panel, 'layout_panel' => $layout_panel, 'typography_panel' => $typography_panel] as $panel => $settings ) {

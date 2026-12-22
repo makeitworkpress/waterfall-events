@@ -150,14 +150,6 @@ class Archive_Events extends \Waterfall_Events\Base {
         ], false );
 
         $args['attributes']['class']    = trim( (isset($args['attributes']['class']) ? $args['attributes']['class'] : '') . ' wfe-events' );
-        $args['attributes']['itemtype'] = '';
-
-        if( ! empty($args['post_properties']['attributes']['itemtype']) ) {
-            $args['post_properties']['attributes']['itemtype'] = 'http://schema.org/Event';
-            $args['post_properties']['attributes']['itemprop'] = '';
-        }
-
-        $args['post_properties']['blog_schema']  = false;
         $args['post_properties']['footer_atoms'] = $events->get_footer_atoms() + ( isset($args['post_properties']['footer_atoms']) && is_array($args['post_properties']['footer_atoms']) ? $args['post_properties']['footer_atoms'] : [] );
 
         return $args;

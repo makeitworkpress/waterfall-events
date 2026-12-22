@@ -27,6 +27,7 @@ class Events extends Component {
      */
     public static function get_atts() {
         return [
+            'inherit'           => ['type' => 'boolean', 'default' => false],                          // Uses the main query on event archives, such as in the archive templates of the site editor
             'view'              => ['type' => 'string', 'default' => 'list', 'enum' => ['list', 'grid']],
             'columns'           => ['type' => 'string', 'default' => 'full', 'enum' => ['full', 'half', 'third', 'fourth', 'fifth']],
             'gap'               => ['type' => 'string', 'default' => 'default', 'enum' => ['default', 'none', 'tiny', 'small', 'medium', 'large', 'huge']],
@@ -78,10 +79,30 @@ class Events extends Component {
 
         $attributes['query'] = $query;
 
-        unset( $attributes['number'], $attributes['period'], $attributes['filter_categories'], $attributes['filter_tags'] );
+        // On event archives, the events of the main query are displayed, with its pagination
+        if( $attributes['inherit'] && self::is_events_archive() ) {
+            $attributes['query']        = $GLOBALS['wp_query'];
+            $attributes['pagination']   = true;
+        }
+
+        unset( $attributes['inherit'], $attributes['number'], $attributes['period'], $attributes['filter_categories'], $attributes['filter_tags'] );
 
         return $attributes;
 
+    }
+
+    /**
+     * Whether the main query displays events, such as the event archive and the archives of event categories, tags, locations and organizers.
+     * Previews in the block editor don't have such a query.
+     *
+     * @return bool
+     */
+    public static function is_events_archive() {
+        if( wp_doing_ajax() || ( defined('REST_REQUEST') && REST_REQUEST ) || ! isset($GLOBALS['wp_query']) || ! $GLOBALS['wp_query'] instanceof \WP_Query ) {
+            return false;
+        }
+
+        return is_post_type_archive('events') || is_tax( wfe_get_taxonomies() );
     }
 
     protected function initialize() {
@@ -103,7 +124,7 @@ class Events extends Component {
             'price'         => false,       // Show the price of an event
             'query'         => null,        // Accepts a WP_Query object or an array of query_args
             'register'      => false,       // Show the registration button for an event
-            'schema'        => true,        // If enabled, adds microdata
+            'schema'        => true,        // If enabled, adds the events as a list to the structured data (JSON-LD) of the page
             'sort'          => '',          // Sort by post_date, event_date, event_date_desc or title
             'tags'          => false,       // Show the event tag
             'title_tag'     => 'h3',        // The tag used for the title
@@ -144,12 +165,10 @@ class Events extends Component {
             'post_properties' => [
               'appear'          => $this->params['appear'],
               'attributes'      => [
-                'itemtype'        => $schema ? 'http://schema.org/Event' : '',
                 'style'           => [
                   'min-height'    => $this->params['height'] ? absint($this->params['height']) . 'px' : ''
                 ]
               ],
-              'blog_schema'     => false,
               'content_atoms'   => $this->params['excerpt'] ? ['content' => ['atom' => 'content', 'properties' => ['type' => 'excerpt']]] : [],
               'footer_atoms'    => [],
               'grid'            => $this->params['columns'],
@@ -157,7 +176,7 @@ class Events extends Component {
                   'title'         => [
                       'atom'        => 'title',
                       'properties'  => [
-                        'attributes'  => ['itemprop' => 'name', 'class' => 'entry-title'],
+                        'attributes'  => ['class' => 'entry-title'],
                         'link'        => 'post',
                         'tag'         => $this->params['title_tag']
                       ]
