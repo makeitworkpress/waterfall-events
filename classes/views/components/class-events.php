@@ -26,13 +26,10 @@ class Events extends Component {
      * @return array The parts
      */
     public static function get_parts() {
-        return [
-            'icon-color'                => ['label' => __('Icon Color', 'wfe'), 'type' => 'color'],
-            'register-background'       => ['label' => __('Registration Button Background', 'wfe'), 'type' => 'background'],
-            'register-color'            => ['label' => __('Registration Button Text Color', 'wfe'), 'type' => 'color'],
-            'price-background'          => ['label' => __('Price Background', 'wfe'), 'type' => 'background'],
-            'price-color'               => ['label' => __('Price Text Color', 'wfe'), 'type' => 'color']
-        ];
+        return self::list_parts() + [
+            'location'      => self::part( __('Locations', 'wfe'), '.wfe-events-item-location', self::PART_TEXT ),
+            'terms'         => self::part( __('Categories and Tags', 'wfe'), '.atom-termlist-item a', self::PART_TEXT )
+        ] + self::dates_parts() + self::price_parts() + self::icon_register_parts();
     }
 
     /**

@@ -26,13 +26,9 @@ class Summary extends Component {
      */
     public static function get_parts() {
         return [
-            'summary-size'              => ['label' => __('Description Size', 'wfe'), 'type' => 'font-size'],
-            'dates-size'                => ['label' => __('Dates Size', 'wfe'), 'type' => 'font-size'],
-            'icon-color'                => ['label' => __('Icon Color', 'wfe'), 'type' => 'color'],
-            'register-background'       => ['label' => __('Registration Button Background', 'wfe'), 'type' => 'background'],
-            'register-color'            => ['label' => __('Registration Button Text Color', 'wfe'), 'type' => 'color'],
-            'status-background'         => ['label' => __('Status Background', 'wfe'), 'type' => 'background']
-        ];
+            'summary'       => self::part( __('Summary', 'wfe'), '.wfe-summary', self::PART_BOX ),
+            'description'   => self::part( __('Description', 'wfe'), '.wfe-summary-description', self::PART_TEXT )
+        ] + self::dates_parts() + self::icon_register_parts();
     }
 
     /**

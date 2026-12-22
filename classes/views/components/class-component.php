@@ -112,14 +112,139 @@ abstract class Component {
     }
 
     /**
-     * The parts of the block of this component that can be styled in the block editor, such as the color of an icon.
-     * Each part has a label and a type: color, background (a color or gradient) or font-size. The value is set on the block
-     * as the css custom property --wfe-{part}, together with the class wfe-has-{part}, which the styles of the plugin use.
+     * The parts of the block of this component that can be styled in the block editor, such as the title or button of the items
+     * in a list. Each part has a label, a css selector within the block and the styles it supports: color, background, typography
+     * (including alignment), border and spacing (padding and margin). See Views\Part_Styles.
      *
-     * @return array The parts, as key => ['label' => '', 'type' => '']
+     * @return array The parts, as key => ['label' => '', 'selector' => '', 'supports' => [], 'variables' => [], 'properties' => []]
      */
     public static function get_parts() {
         return [];
+    }
+
+    /**
+     * The supports of parts with text, boxes (such as cards) and buttons
+     */
+    const PART_TEXT     = ['color', 'typography', 'spacing'];
+    const PART_BOX      = ['background', 'border', 'spacing'];
+    const PART_BUTTON   = ['color', 'background', 'typography', 'border', 'spacing'];
+
+    /**
+     * Returns the definition of a part
+     *
+     * @param string $label     The label
+     * @param string $selector  The css selector within the block
+     * @param array  $supports  The supported styles
+     * @param array  $variables Styles that are set as css custom property on the block, as style => property
+     *
+     * @return array The part
+     */
+    protected static function part( $label, $selector, array $supports, array $variables = [] ) {
+        return ['label' => $label, 'selector' => $selector, 'supports' => $supports, 'variables' => $variables];
+    }
+
+    /**
+     * Returns the parts of a button: the button itself and its hover state
+     *
+     * @param string $key       The key of the part
+     * @param string $label     The label
+     * @param string $selector  The css selector of the button
+     *
+     * @return array The parts
+     */
+    protected static function button_parts( $key, $label, $selector ) {
+        $hover = implode( ', ', array_map( function( $item ) { return trim($item) . ':hover'; }, explode( ',', $selector ) ) );
+
+        return [
+            $key            => self::part( $label, $selector, self::PART_BUTTON ),
+            $key . '-hover' => self::part( sprintf( __('%s on Hover', 'wfe'), $label ), $hover, ['color', 'background', 'border'] )
+        ];
+    }
+
+    /**
+     * Returns the parts of event dates, as displayed by the dates component and in other components
+     *
+     * @return array The parts
+     */
+    protected static function dates_parts() {
+        return [
+            'dates'         => self::part( __('Dates', 'wfe'), '.wfe-dates', self::PART_TEXT ),
+            'dates-days'    => self::part( __('Days', 'wfe'), '.wfe-dates-day', self::PART_TEXT ),
+            'dates-times'   => self::part( __('Times', 'wfe'), '.wfe-dates-time, .wfe-dates-seperator', self::PART_TEXT ),
+            'dates-titles'  => self::part( __('Date Titles', 'wfe'), '.wfe-dates-title', self::PART_TEXT ),
+            'dates-extra'   => self::part( __('Recurrence and Timezone', 'wfe'), '.wfe-dates-recurrence, .wfe-dates-timezone', self::PART_TEXT ),
+            'status'        => self::part( __('Status', 'wfe'), '.wfe-status', self::PART_BUTTON )
+        ];
+    }
+
+    /**
+     * Returns the parts of the price of an event
+     *
+     * @return array The parts
+     */
+    protected static function price_parts() {
+        return [
+            'price'             => self::part( __('Price', 'wfe'), '.wfe-price', self::PART_BUTTON ),
+            'price-currency'    => self::part( __('Price Currency', 'wfe'), '.wfe-price-currency', self::PART_TEXT )
+        ];
+    }
+
+    /**
+     * Returns the parts of components with a card or plain style, such as the details, organizers and locations
+     *
+     * @return array The parts
+     */
+    protected static function card_parts() {
+        return [
+            'card'          => self::part( __('Card', 'wfe'), '.wfe-single-info', self::PART_BOX ),
+            'title'         => self::part( __('Title', 'wfe'), '.wfe-single-info > h2', self::PART_TEXT ),
+            'item-titles'   => self::part( __('Item Titles', 'wfe'), '.wfe-single-info h3, .wfe-single-info h3 a', self::PART_TEXT ),
+            'links'         => self::part( __('Links', 'wfe'), '.wfe-single-info a:not(.atom-button)', self::PART_TEXT ),
+            'links-hover'   => self::part( __('Links on Hover', 'wfe'), '.wfe-single-info a:not(.atom-button):hover', ['color'] )
+        ];
+    }
+
+    /**
+     * Returns the parts of the add to calendar links
+     *
+     * @return array The parts
+     */
+    protected static function calendar_links_parts() {
+        // As specific as the links of cards, such as in the details, and defined after them, so these styles take precedence
+        return self::button_parts( 'calendar-toggle', __('Add to Calendar Button', 'wfe'), '.wfe-add-to-calendar .wfe-add-to-calendar-toggle' ) + [
+            'calendar-links-box'    => self::part( __('Add to Calendar Links Box', 'wfe'), '.wfe-add-to-calendar .wfe-add-to-calendar-links', self::PART_BOX ),
+            'calendar-links'        => self::part( __('Add to Calendar Links', 'wfe'), '.wfe-add-to-calendar .wfe-add-to-calendar-links a', self::PART_TEXT ),
+            'calendar-links-hover'  => self::part( __('Add to Calendar Links on Hover', 'wfe'), '.wfe-add-to-calendar .wfe-add-to-calendar-links a:hover', ['color'] )
+        ];
+    }
+
+    /**
+     * Returns the parts of the icons and the registration button, which are part of several components
+     *
+     * @return array The parts
+     */
+    protected static function icon_register_parts() {
+        return [
+            'icons' => self::part( __('Icons', 'wfe'), '.fa, .fas, .far', self::PART_TEXT )
+        ] + self::button_parts( 'register', __('Registration Button', 'wfe'), '.wfe-registration-btn' );
+    }
+
+    /**
+     * Returns the parts of the items in a list of posts, which uses the posts molecule of WP Components
+     *
+     * @return array The parts
+     */
+    protected static function list_parts() {
+        return [
+            'item'          => self::part( __('Items', 'wfe'), '.molecule-post', self::PART_BOX ),
+            'image'         => self::part( __('Images', 'wfe'), '.entry-image img', ['border'] ),
+            'title'         => self::part( __('Titles', 'wfe'), '.entry-title, .entry-title a', self::PART_TEXT ),
+            'title-hover'   => self::part( __('Titles on Hover', 'wfe'), '.entry-title a:hover', ['color'] ),
+            'text'          => self::part( __('Text', 'wfe'), '.entry-content, .entry-content .atom-content', self::PART_TEXT )
+        ] + self::button_parts( 'button', __('Buttons', 'wfe'), '.entry-footer > .atom-button' ) + [
+            'pagination'    => self::part( __('Pagination', 'wfe'), '.atom-pagination .page-numbers', self::PART_BUTTON ),
+            'pagination-current' => self::part( __('Current Page', 'wfe'), '.atom-pagination .page-numbers.current', ['color', 'background', 'border'] )
+        ];
     }
 
     /**

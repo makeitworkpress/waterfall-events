@@ -25,20 +25,11 @@ class Details extends Component {
      * @return array The parts
      */
     public static function get_parts() {
-        return [
-            'card-background'           => ['label' => __('Card Background', 'wfe'), 'type' => 'background'],
-            'card-border'               => ['label' => __('Card Border Color', 'wfe'), 'type' => 'color'],
-            'title-color'               => ['label' => __('Title Color', 'wfe'), 'type' => 'color'],
-            'title-size'                => ['label' => __('Title Size', 'wfe'), 'type' => 'font-size'],
-            'detail-title-color'        => ['label' => __('Detail Titles Color', 'wfe'), 'type' => 'color'],
-            'detail-title-size'         => ['label' => __('Detail Titles Size', 'wfe'), 'type' => 'font-size'],
-            'icon-color'                => ['label' => __('Icon Color', 'wfe'), 'type' => 'color'],
-            'register-background'       => ['label' => __('Registration Button Background', 'wfe'), 'type' => 'background'],
-            'register-color'            => ['label' => __('Registration Button Text Color', 'wfe'), 'type' => 'color'],
-            'status-background'         => ['label' => __('Status Background', 'wfe'), 'type' => 'background'],
-            'price-background'          => ['label' => __('Price Background', 'wfe'), 'type' => 'background'],
-            'price-color'               => ['label' => __('Price Text Color', 'wfe'), 'type' => 'color']
-        ];
+        return self::card_parts() + [
+            'items'         => self::part( __('Items', 'wfe'), '.wfe-details-item', ['color', 'typography', 'background', 'border', 'spacing'] ),
+            // As specific as the links of the card, and defined after them, so these styles take precedence
+            'terms'         => self::part( __('Categories and Tags', 'wfe'), '.wfe-single-info .atom-termlist-item a', self::PART_TEXT )
+        ] + self::dates_parts() + self::price_parts() + self::icon_register_parts() + self::calendar_links_parts();
     }
 
     /**

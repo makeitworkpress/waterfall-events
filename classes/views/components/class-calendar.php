@@ -26,11 +26,29 @@ class Calendar extends Component {
      * @return array The parts
      */
     public static function get_parts() {
+        // The calendar uses the css custom properties of FullCalendar where it has these, such as for the colors of buttons and events
         return [
-            'event-background'          => ['label' => __('Event Background', 'wfe'), 'type' => 'background'],
-            'event-border'              => ['label' => __('Event Border Color', 'wfe'), 'type' => 'color'],
-            'button-background'         => ['label' => __('Button Background', 'wfe'), 'type' => 'background'],
-            'today-background'          => ['label' => __('Today Background', 'wfe'), 'type' => 'background']
+            'calendar'          => self::part( __('Calendar', 'wfe'), '.fc', ['color', 'background', 'typography', 'border'], ['background' => '--fc-page-bg-color', 'borderColor' => '--fc-border-color'] ),
+            'title'             => self::part( __('Title', 'wfe'), '.fc .fc-toolbar-title', self::PART_TEXT ),
+            'buttons'           => self::part( __('Buttons', 'wfe'), '.fc .fc-button', self::PART_BUTTON, ['color' => '--fc-button-text-color', 'background' => '--fc-button-bg-color', 'borderColor' => '--fc-button-border-color'] ),
+            'buttons-hover'     => self::part( __('Buttons on Hover', 'wfe'), '.fc .fc-button-primary:hover', ['color', 'background', 'border'], ['background' => '--fc-button-hover-bg-color', 'borderColor' => '--fc-button-hover-border-color'] ),
+            'buttons-active'    => self::part( __('Active Buttons', 'wfe'), '.fc .fc-button-primary:not(:disabled).fc-button-active, .fc .fc-button-primary:not(:disabled):active', ['color', 'background', 'border'], ['background' => '--fc-button-active-bg-color', 'borderColor' => '--fc-button-active-border-color'] ),
+            'weekdays'          => self::part( __('Weekdays', 'wfe'), '.fc .fc-col-header-cell', ['background'] ),
+            'weekdays-text'     => self::part( __('Weekday Names', 'wfe'), '.fc .fc-col-header-cell-cushion', self::PART_TEXT ),
+            'days'              => self::part( __('Days', 'wfe'), '.fc .fc-daygrid-day', ['background'] ),
+            'day-numbers'       => self::part( __('Day Numbers', 'wfe'), '.fc .fc-daygrid-day-number', self::PART_TEXT ),
+            'other-days'        => self::part( __('Days of Other Months', 'wfe'), '.fc .fc-day-other', ['background'] ),
+            'other-day-numbers' => self::part( __('Day Numbers of Other Months', 'wfe'), '.fc .fc-day-other .fc-daygrid-day-number', self::PART_TEXT ),
+            'today'             => self::part( __('Today', 'wfe'), '', ['background'], ['background' => '--fc-today-bg-color'] ),
+            'today-number'      => self::part( __('Day Number of Today', 'wfe'), '.fc .fc-day-today .fc-daygrid-day-number', self::PART_TEXT ),
+            'events'            => self::part( __('Events', 'wfe'), '.fc .fc-event', self::PART_BUTTON, ['color' => '--fc-event-text-color', 'background' => '--fc-event-bg-color', 'borderColor' => '--fc-event-border-color'] ),
+            'event-titles'      => self::part( __('Event Titles', 'wfe'), '.fc .fc-event-title, .fc .fc-list-event-title a', self::PART_TEXT ),
+            'event-times'       => self::part( __('Event Times', 'wfe'), '.fc .fc-event-time, .fc .fc-list-event-time', self::PART_TEXT ),
+            'more-links'        => self::part( __('More Events Links', 'wfe'), '.fc .fc-daygrid-more-link', self::PART_TEXT ),
+            'list-days'         => self::part( __('List Day Headers', 'wfe'), '.fc .fc-list-day-cushion, .fc .fc-list-day-cushion a', ['color', 'background', 'typography'] ),
+            'list-hover'        => self::part( __('List Events on Hover', 'wfe'), '', ['background'], ['background' => '--fc-list-event-hover-bg-color'] ),
+            'time-labels'       => self::part( __('Times in Week and Day Views', 'wfe'), '.fc .fc-timegrid-slot-label, .fc .fc-timegrid-axis', self::PART_TEXT ),
+            'now'               => self::part( __('Current Time Line', 'wfe'), '', ['color'], ['color' => '--fc-now-indicator-color'] )
         ];
     }
 

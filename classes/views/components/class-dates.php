@@ -26,10 +26,8 @@ class Dates extends Component {
      * @return array The parts
      */
     public static function get_parts() {
-        return [
-            'dates-size'                => ['label' => __('Dates Size', 'wfe'), 'type' => 'font-size'],
-            'icon-color'                => ['label' => __('Icon Color', 'wfe'), 'type' => 'color'],
-            'status-background'         => ['label' => __('Status Background', 'wfe'), 'type' => 'background']
+        return self::dates_parts() + [
+            'icons' => self::part( __('Icons', 'wfe'), '.fa, .fas, .far', self::PART_TEXT )
         ];
     }
 

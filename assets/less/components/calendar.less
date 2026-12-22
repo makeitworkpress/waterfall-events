@@ -8,3 +8,9 @@
 .wfe-calendar-event-cancelled .fc-event-title {
   text-decoration: line-through;
 }
+
+// The text color of the block applies to the title, weekdays and day numbers, which are headings and links.
+// The selector has a low specificity, so the styles of the parts of the block take precedence.
+.wfe-block-calendar.has-text-color :where(.fc-toolbar-title, .fc-col-header-cell-cushion, .fc-daygrid-day-number, .fc-list-day-cushion, .fc-list-day-cushion a) {
+    color: inherit;
+}

@@ -26,9 +26,9 @@ class Price extends Component {
      */
     public static function get_parts() {
         return [
-            'price-background'          => ['label' => __('Price Background', 'wfe'), 'type' => 'background'],
-            'price-color'               => ['label' => __('Price Text Color', 'wfe'), 'type' => 'color'],
-            'price-size'                => ['label' => __('Price Size', 'wfe'), 'type' => 'font-size']
+            'price'             => self::part( __('Price', 'wfe'), '.wfe-price', self::PART_BUTTON ),
+            'price-currency'    => self::part( __('Currency', 'wfe'), '.wfe-price-currency', self::PART_TEXT ),
+            'price-value'       => self::part( __('Value', 'wfe'), '.wfe-price-value', self::PART_TEXT )
         ];
     }
 

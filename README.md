@@ -279,20 +279,22 @@ All components are server-rendered blocks in the **Waterfall Events** category, 
 
 Blocks have the styles of the block editor: text, background and link colors (with the palette and gradients of the theme), a background image, typography, margin, padding and borders. Set them for a single block under Styles in the block settings, or for all blocks of a type under Styles, Blocks in the site editor.
 
-Under *Part Styles*, blocks have styles for their parts, as the customizer has for the classic theme:
+Under *Part Styles*, every block has styles for its parts, such as the title, text, price or button of the items in a list. Each part opens a popover with the styles it supports: text color, background (a color or gradient), typography (font, size, appearance, line height, letter spacing, letter case and decoration), border color and radius, and padding. The colors, gradients, fonts and font sizes are those of the theme. Hover and active states, such as buttons on hover, are parts of their own.
 
 | Block | Parts |
 | --- | --- |
-| `wfe/details` | Card background and border, title color and size, detail titles color and size, icon color, registration button background and text color, status background, price background and text color |
-| `wfe/organizers`, `wfe/locations` | Card background and border, list item background, title color and size, detail titles color and size, icon color |
-| `wfe/summary` | Description size, dates size, icon color, registration button background and text color, status background |
-| `wfe/dates` | Dates size, icon color, status background |
-| `wfe/price` | Price background, text color and size |
-| `wfe/events` | Icon color, registration button background and text color, price background and text color |
-| `wfe/map` | Icon color, registration button background and text color |
-| `wfe/calendar` | Event background and border, button background, today background |
+| `wfe/add-to-calendar` | Add to Calendar Button, Add to Calendar Button on Hover, Add to Calendar Links Box, Add to Calendar Links, Add to Calendar Links on Hover, Icons |
+| `wfe/calendar` | Calendar, Title, Buttons, Buttons on Hover, Active Buttons, Weekdays, Weekday Names, Days, Day Numbers, Days of Other Months, Day Numbers of Other Months, Today, Day Number of Today, Events, Event Titles, Event Times, More Events Links, List Day Headers, List Events on Hover, Times in Week and Day Views, Current Time Line |
+| `wfe/dates` | Dates, Days, Times, Date Titles, Recurrence and Timezone, Status, Icons |
+| `wfe/details` | Card, Title, Item Titles, Links, Links on Hover, Items, Categories and Tags, Dates, Days, Times, Date Titles, Recurrence and Timezone, Status, Price, Price Currency, Icons, Registration Button, Registration Button on Hover, Add to Calendar Button, Add to Calendar Button on Hover, Add to Calendar Links Box, Add to Calendar Links, Add to Calendar Links on Hover |
+| `wfe/events` | Items, Images, Titles, Titles on Hover, Text, Buttons, Buttons on Hover, Pagination, Current Page, Locations, Categories and Tags, Dates, Days, Times, Date Titles, Recurrence and Timezone, Status, Price, Price Currency, Icons, Registration Button, Registration Button on Hover |
+| `wfe/locations` | Card, Title, Item Titles, Links, Links on Hover, Locations, Addresses, Contact Details, Icons, Map |
+| `wfe/map` | Filters, Map, Popup, Popup Titles, Popup Description, Popup Details, Status, Icons, Registration Button, Registration Button on Hover |
+| `wfe/organizers` | Card, Title, Item Titles, Links, Links on Hover, Organizers, Contact Details, Icons |
+| `wfe/price` | Price, Currency, Value |
+| `wfe/summary` | Summary, Description, Dates, Days, Times, Date Titles, Recurrence and Timezone, Status, Icons, Registration Button, Registration Button on Hover |
 
-Backgrounds accept a color or gradient. A part style is stored in the `styles` attribute and set on the block as the css custom property `--wfe-{part}`, together with the class `wfe-has-{part}`, which the styles of the plugin use (`assets/less/parts.less`). Parts are defined by `Component::get_parts()`. Values are validated as css colors, gradients or font sizes.
+The calendar uses the css custom properties of FullCalendar where it has them, such as for the colors of buttons, events, today and the grid lines, and css for the other styles. The text color of the block also applies to the title, weekdays and day numbers of the calendar. The parts of a block are defined by `Component::get_parts()`, with a css selector and the styles they support. The styles are stored in the `styles` attribute of the block, as `part => [style => value]`, and `Views\Part_Styles` turns them into css for a class that is unique for these styles (`wfe-parts-{hash}`). This css is printed in the head of block themes or in the footer of other themes, and included in the previews of the block editor. Values are validated: colors and gradients have a strict format, and other values are checked with `safecss_filter_attr()`.
 
 The `style` attribute of blocks holds the block supports of WordPress, so the card or plain style of the details, organizers and locations is the `display_style` attribute in blocks (`Component::BLOCK_ALIASES`). Blocks saved with a `style` such as `plain` keep working, and are converted when they are edited. Elementor widgets still use `style`.
 
@@ -520,7 +522,7 @@ vendor/                     Composer dependencies
 
 **0.1.10**
 
-- Blocks support colors with gradients, a background image, typography and borders, and styles for their parts, such as the card background and registration button (*Part Styles*). The style attribute of the details, organizers and locations blocks is renamed to `display_style`, as `style` holds the block supports; saved blocks keep working.
+- Blocks support colors with gradients, a background image, typography and borders, and styles for each of their parts, such as the title, text, location, price and button of the items in a list, or the toolbar, buttons, days and events of the calendar (*Part Styles*), with colors, typography, borders and padding. The style attribute of the details, organizers and locations blocks is renamed to `display_style`, as `style` holds the block supports; saved blocks keep working.
 - The event is added to the JSON-LD graph of the theme, as the main entity of the webpage. Lists of events no longer pass microdata attributes, as WP Components and the theme use JSON-LD.
 - Block templates for single events and the event archives in block themes, such as Waterfall with its block theme enabled. See [Block themes](#block-themes). The `wfe/events` block and the events component support `inherit`, which displays the events of the main query on event archives. Adds the `wfe_block_templates` filter.
 - Gutenberg blocks and Elementor widgets for all components, including the new Add to Calendar component.

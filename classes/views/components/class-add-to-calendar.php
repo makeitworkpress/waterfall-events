@@ -26,6 +26,17 @@ class Add_To_Calendar extends Component {
     ];
 
     /**
+     * The parts of the block that can be styled, see Component::get_parts()
+     *
+     * @return array The parts
+     */
+    public static function get_parts() {
+        return self::calendar_links_parts() + [
+            'icons' => self::part( __('Icons', 'wfe'), '.fa, .fas, .far', self::PART_TEXT )
+        ];
+    }
+
+    /**
      * The attributes for blocks and widgets
      *
      * @return array

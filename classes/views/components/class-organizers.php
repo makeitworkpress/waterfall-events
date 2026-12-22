@@ -25,15 +25,10 @@ class Organizers extends Component {
      * @return array The parts
      */
     public static function get_parts() {
-        return [
-            'card-background'           => ['label' => __('Card Background', 'wfe'), 'type' => 'background'],
-            'card-border'               => ['label' => __('Card Border Color', 'wfe'), 'type' => 'color'],
-            'title-color'               => ['label' => __('Title Color', 'wfe'), 'type' => 'color'],
-            'title-size'                => ['label' => __('Title Size', 'wfe'), 'type' => 'font-size'],
-            'detail-title-color'        => ['label' => __('Detail Titles Color', 'wfe'), 'type' => 'color'],
-            'detail-title-size'         => ['label' => __('Detail Titles Size', 'wfe'), 'type' => 'font-size'],
-            'icon-color'                => ['label' => __('Icon Color', 'wfe'), 'type' => 'color'],
-            'item-background'           => ['label' => __('List Item Background', 'wfe'), 'type' => 'background']
+        return self::card_parts() + [
+            'items'         => self::part( __('Organizers', 'wfe'), '.wfe-organizers-list li', self::PART_BOX ),
+            'meta'          => self::part( __('Contact Details', 'wfe'), '.wfe-organizers-meta', self::PART_TEXT ),
+            'icons'         => self::part( __('Icons', 'wfe'), '.fa, .fas, .far', self::PART_TEXT )
         ];
     }
 

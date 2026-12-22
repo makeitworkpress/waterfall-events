@@ -26,10 +26,14 @@ class Map extends Component {
      */
     public static function get_parts() {
         return [
-            'icon-color'                => ['label' => __('Icon Color', 'wfe'), 'type' => 'color'],
-            'register-background'       => ['label' => __('Registration Button Background', 'wfe'), 'type' => 'background'],
-            'register-color'            => ['label' => __('Registration Button Text Color', 'wfe'), 'type' => 'color']
-        ];
+            'filters'           => self::part( __('Filters', 'wfe'), '.wfe-map-filters select', self::PART_BUTTON ),
+            'map'               => self::part( __('Map', 'wfe'), '.wfe-map-canvas', ['border'] ),
+            'popup'             => self::part( __('Popup', 'wfe'), '.wfe-map-info-window', self::PART_TEXT ),
+            'popup-titles'      => self::part( __('Popup Titles', 'wfe'), '.wfe-map-info-window h3, .wfe-map-info-window h3 a', self::PART_TEXT ),
+            'popup-description' => self::part( __('Popup Description', 'wfe'), '.wfe-map-info-window-description', self::PART_TEXT ),
+            'popup-meta'        => self::part( __('Popup Details', 'wfe'), '.wfe-map-info-window-meta, .wfe-map-info-window-locality, .wfe-map-info-window-dates', self::PART_TEXT ),
+            'status'            => self::part( __('Status', 'wfe'), '.wfe-status', self::PART_BUTTON )
+        ] + self::icon_register_parts();
     }
 
     /**
