@@ -2,7 +2,7 @@
  * Event Locations Block Editor
  * Attributes match Locations::get_atts()
  */
-import { BlockWrapper, EventSelect, Preview, styleOptions } from '../../editor';
+import { BlockWrapper, EventSelect, Preview, styleOptions, useDisplayStyle } from '../../editor';
 
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
@@ -11,7 +11,7 @@ const { PanelBody, RangeControl, SelectControl, TextControl, ToggleControl } = w
 interface LocationsAttributes {
     post_id: number;
     title: string;
-    style: string;
+    display_style: string;
     map: boolean;
     zoom: number;
 }
@@ -22,7 +22,10 @@ interface EditProps {
 }
 
 export default function Edit({ attributes, setAttributes }: EditProps) {
-    const { post_id, title, style, map, zoom } = attributes;
+    const { post_id, title, display_style, map, zoom } = attributes;
+
+    // Blocks saved before the style was renamed to display_style
+    useDisplayStyle(attributes, setAttributes);
 
     return (
         <BlockWrapper>
@@ -31,9 +34,9 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                     <EventSelect value={post_id} onChange={(value) => setAttributes({ post_id: value })} />
                     <SelectControl
                         label={__('Style', 'wfe')}
-                        value={style}
+                        value={display_style}
                         options={styleOptions()}
-                        onChange={(value: string) => setAttributes({ style: value })}
+                        onChange={(value: string) => setAttributes({ display_style: value })}
                     />
                     <TextControl
                         label={__('Title', 'wfe')}

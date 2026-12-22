@@ -2,7 +2,7 @@
  * Event Details Block Editor
  * Attributes match Details::get_atts()
  */
-import { BlockWrapper, EventSelect, Preview, styleOptions } from '../../editor';
+import { BlockWrapper, EventSelect, Preview, styleOptions, useDisplayStyle } from '../../editor';
 
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
@@ -12,7 +12,7 @@ interface DetailsAttributes {
     post_id: number;
     title: string;
     titles: boolean;
-    style: string;
+    display_style: string;
     dates: boolean;
     price: boolean;
     categories: boolean;
@@ -33,7 +33,10 @@ interface EditProps {
 }
 
 export default function Edit({ attributes, setAttributes }: EditProps) {
-    const { post_id, title, titles, style, register, register_label, dates, upcoming } = attributes;
+    const { post_id, title, titles, display_style, register, register_label, dates, upcoming } = attributes;
+
+    // Blocks saved before the style was renamed to display_style
+    useDisplayStyle(attributes, setAttributes);
 
     const toggles: Array<[Toggle, string]> = [
         ['dates', __('Show Dates', 'wfe')],
@@ -53,9 +56,9 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                     <EventSelect value={post_id} onChange={(value) => setAttributes({ post_id: value })} />
                     <SelectControl
                         label={__('Style', 'wfe')}
-                        value={style}
+                        value={display_style}
                         options={styleOptions()}
-                        onChange={(value: string) => setAttributes({ style: value })}
+                        onChange={(value: string) => setAttributes({ display_style: value })}
                     />
                     <TextControl
                         label={__('Title', 'wfe')}

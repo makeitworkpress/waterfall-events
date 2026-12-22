@@ -130,9 +130,34 @@ class Blocks {
         $settings['title']              = __( $settings['title'], 'wfe' );
         $settings['description']        = __( $settings['description'], 'wfe' );
         $settings['attributes']         = $class::get_block_attributes();
-        $settings['supports']           = ['html' => false, 'align' => ['wide', 'full'], 'spacing' => ['margin' => true, 'padding' => true]];
-        $settings['render_callback']    = function( $attributes ) use ( $name, $class ) {
-            return $this->render_block( $name, $class, is_array($attributes) ? $attributes : [] );
+        // The styles of the block editor, also available for each block type under Styles in the site editor
+        $settings['supports']           = [
+            'html'                  => false,
+            'align'                 => ['wide', 'full'],
+            'spacing'               => ['margin' => true, 'padding' => true],
+            'color'                 => ['background' => true, 'gradients' => true, 'link' => true, 'text' => true],
+            'background'            => ['backgroundImage' => true, 'backgroundSize' => true],
+            'typography'            => [
+                'fontSize'                      => true,
+                'lineHeight'                    => true,
+                '__experimentalFontFamily'      => true,
+                '__experimentalFontStyle'       => true,
+                '__experimentalFontWeight'      => true,
+                '__experimentalLetterSpacing'   => true,
+                '__experimentalTextDecoration'  => true,
+                '__experimentalTextTransform'   => true
+            ],
+            '__experimentalBorder'  => ['color' => true, 'radius' => true, 'style' => true, 'width' => true]
+        ];
+
+        // The styles of parts of the block, such as the color of the rating, see Component::get_parts()
+        if( $class::get_parts() ) {
+            $settings['attributes']['styles'] = ['type' => 'object', 'default' => []];
+        }
+        $settings['render_callback']    = function( $attributes, $content = '', $block = null ) use ( $name, $class ) {
+            $saved = $block instanceof \WP_Block && isset($block->parsed_block['attrs']) && is_array($block->parsed_block['attrs']) ? $block->parsed_block['attrs'] : [];
+
+            return $this->render_block( $name, $class, is_array($attributes) ? $attributes : [], $saved );
         };
 
         register_block_type( 'wfe/' . $name, apply_filters('wfe_block_settings', $settings, $name) );
@@ -145,18 +170,79 @@ class Blocks {
      * @param string $name          The name of the component
      * @param string $class         The class of the component
      * @param array  $attributes    The block attributes
+     * @param array  $saved         The attributes as saved in the content
      *
      * @return string The rendered block
      */
-    private function render_block( $name, $class, $attributes ) {
+    private function render_block( $name, $class, $attributes, $saved = [] ) {
 
-        $output = $class::render_attributes( $attributes );
+        $output = $class::render_attributes( $class::from_block_attributes( $attributes, $saved ) );
 
         if( ! trim($output) ) {
             return '';
         }
 
-        return '<div ' . get_block_wrapper_attributes( ['class' => 'wfe-block wfe-block-' . $name] ) . '>' . $output . '</div>';
+        $parts = self::get_part_styles( $class, isset($attributes['styles']) ? $attributes['styles'] : [] );
+        $extra = ['class' => 'wfe-block wfe-block-' . $name . $parts['class']];
+
+        if( $parts['style'] ) {
+            $extra['style'] = $parts['style'];
+        }
+
+        return '<div ' . get_block_wrapper_attributes( $extra ) . '>' . $output . '</div>';
+    }
+
+    /**
+     * Returns the stylable parts of each block for the block editor
+     *
+     * @return array The parts, as block name => part => ['label' => '', 'type' => '']
+     */
+    private static function get_parts_data() {
+        $data = [];
+
+        foreach( self::COMPONENTS as $name => $class ) {
+            if( class_exists($class) && $class::get_parts() ) {
+                $data[$name] = $class::get_parts();
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * Returns the classes and css custom properties for the styles of the parts of a block, such as the color of the rating.
+     * Values are colors, gradients or font sizes from the block editor, which are validated as css values.
+     *
+     * @param string $class  The class of the component
+     * @param mixed  $styles The styles of the parts, as part => value
+     *
+     * @return array The classes (with a leading space) and the inline style
+     */
+    private static function get_part_styles( $class, $styles ) {
+        $result = ['class' => '', 'style' => ''];
+
+        if( ! is_array($styles) ) {
+            return $result;
+        }
+
+        foreach( $class::get_parts() as $key => $part ) {
+            $value = isset($styles[$key]) && is_string($styles[$key]) ? trim( $styles[$key] ) : '';
+
+            if( $value === '' || preg_match( '/[;{}<>\\\\]|url\s*\(|expression\s*\(/i', $value ) ) {
+                continue;
+            }
+
+            $property = $part['type'] === 'font-size' ? 'font-size' : ( $part['type'] === 'background' ? 'background' : 'color' );
+
+            if( safecss_filter_attr( $property . ':' . $value ) === '' ) {
+                continue;
+            }
+
+            $result['class'] .= ' wfe-has-' . sanitize_html_class( $key );
+            $result['style'] .= '--wfe-' . sanitize_html_class( $key ) . ':' . $value . ';';
+        }
+
+        return $result;
 
     }
 
@@ -202,7 +288,8 @@ class Blocks {
             'imageSizes'    => self::to_options( function_exists('wf_get_image_sizes') ? wf_get_image_sizes() : [] ),
             'network'       => wfe_network_source_enabled(),
             'periods'       => self::to_options( wfe_get_period_options() ),
-            'sorts'         => self::to_options( wfe_get_sort_options() )
+            'sorts'         => self::to_options( wfe_get_sort_options() ),
+            'parts'         => self::get_parts_data()
         ];
 
         wp_add_inline_script( 'wfe-blocks-data', 'window.wfeBlocks = ' . wfe_json( $data ) . ';', 'before' );

@@ -20,6 +20,22 @@ class Summary extends Component {
     ];
 
     /**
+     * The parts of the block that can be styled, see Component::get_parts()
+     *
+     * @return array The parts
+     */
+    public static function get_parts() {
+        return [
+            'summary-size'              => ['label' => __('Description Size', 'wfe'), 'type' => 'font-size'],
+            'dates-size'                => ['label' => __('Dates Size', 'wfe'), 'type' => 'font-size'],
+            'icon-color'                => ['label' => __('Icon Color', 'wfe'), 'type' => 'color'],
+            'register-background'       => ['label' => __('Registration Button Background', 'wfe'), 'type' => 'background'],
+            'register-color'            => ['label' => __('Registration Button Text Color', 'wfe'), 'type' => 'color'],
+            'status-background'         => ['label' => __('Status Background', 'wfe'), 'type' => 'background']
+        ];
+    }
+
+    /**
      * The attributes for blocks and widgets
      *
      * @return array

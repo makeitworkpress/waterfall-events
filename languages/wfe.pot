@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: waterfall-events\n"
 "Report-Msgid-Bugs-To: https://github.com/makeitworkpress/waterfall-events/"
 "issues\n"
-"POT-Creation-Date: 2026-12-22 13:10+0100\n"
+"POT-Creation-Date: 2026-12-22 14:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -182,15 +182,15 @@ msgid_plural "%d times"
 msgstr[0] ""
 msgstr[1] ""
 
-#: classes/views/class-archive-events.php:208
+#: classes/views/class-archive-events.php:200
 msgid "Subscribe to these events in your calendar"
 msgstr ""
 
-#: classes/views/class-archive-events.php:209
+#: classes/views/class-archive-events.php:201
 msgid "Download (.ics)"
 msgstr ""
 
-#: classes/views/class-archive-events.php:272
+#: classes/views/class-archive-events.php:264
 msgid "No events with a location are found."
 msgstr ""
 
@@ -256,21 +256,125 @@ msgstr ""
 msgid "Add to calendar"
 msgstr ""
 
+#: classes/views/components/class-calendar.php:30
+#: classes/views/elementor/class-events.php:297
+msgid "Event Background"
+msgstr ""
+
+#: classes/views/components/class-calendar.php:31
+msgid "Event Border Color"
+msgstr ""
+
+#: classes/views/components/class-calendar.php:32
+#: classes/views/elementor/class-summary.php:55
+msgid "Button Background"
+msgstr ""
+
+#: classes/views/components/class-calendar.php:33
+msgid "Today Background"
+msgstr ""
+
 #. translators: 1: The status of an event, 2: The title of the event
-#: classes/views/components/class-calendar.php:176
+#: classes/views/components/class-calendar.php:190
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: classes/views/components/class-component.php:367 functions/utilities.php:83
+#: classes/views/components/class-component.php:422 functions/utilities.php:83
 msgid "Register"
 msgstr ""
 
-#: classes/views/components/class-details.php:70 config/meta.php:166
+#: classes/views/components/class-dates.php:30
+#: classes/views/components/class-summary.php:30
+msgid "Dates Size"
+msgstr ""
+
+#: classes/views/components/class-dates.php:31
+#: classes/views/components/class-details.php:35
+#: classes/views/components/class-events.php:30
+#: classes/views/components/class-locations.php:35
+#: classes/views/components/class-map.php:29
+#: classes/views/components/class-organizers.php:35
+#: classes/views/components/class-summary.php:31
+#: classes/views/elementor/class-widget.php:280
+msgid "Icon Color"
+msgstr ""
+
+#: classes/views/components/class-dates.php:32
+#: classes/views/components/class-details.php:38
+#: classes/views/components/class-summary.php:34
+msgid "Status Background"
+msgstr ""
+
+#: classes/views/components/class-details.php:29
+#: classes/views/components/class-locations.php:29
+#: classes/views/components/class-organizers.php:29 config/customizer.php:335
+msgid "Card Background"
+msgstr ""
+
+#: classes/views/components/class-details.php:30
+#: classes/views/components/class-locations.php:30
+#: classes/views/components/class-organizers.php:30
+msgid "Card Border Color"
+msgstr ""
+
+#: classes/views/components/class-details.php:31
+#: classes/views/components/class-locations.php:31
+#: classes/views/components/class-organizers.php:31
+#: classes/views/elementor/class-calendar.php:134
+#: classes/views/elementor/class-events.php:451
+msgid "Title Color"
+msgstr ""
+
+#: classes/views/components/class-details.php:32
+#: classes/views/components/class-locations.php:32
+#: classes/views/components/class-organizers.php:32
+msgid "Title Size"
+msgstr ""
+
+#: classes/views/components/class-details.php:33
+#: classes/views/components/class-locations.php:33
+#: classes/views/components/class-organizers.php:33
+msgid "Detail Titles Color"
+msgstr ""
+
+#: classes/views/components/class-details.php:34
+#: classes/views/components/class-locations.php:34
+#: classes/views/components/class-organizers.php:34
+msgid "Detail Titles Size"
+msgstr ""
+
+#: classes/views/components/class-details.php:36
+#: classes/views/components/class-events.php:31
+#: classes/views/components/class-map.php:30
+#: classes/views/components/class-summary.php:32 config/customizer.php:372
+msgid "Registration Button Background"
+msgstr ""
+
+#: classes/views/components/class-details.php:37
+#: classes/views/components/class-events.php:32
+#: classes/views/components/class-map.php:31
+#: classes/views/components/class-summary.php:33
+msgid "Registration Button Text Color"
+msgstr ""
+
+#: classes/views/components/class-details.php:39
+#: classes/views/components/class-events.php:33
+#: classes/views/components/class-price.php:29
+msgid "Price Background"
+msgstr ""
+
+#: classes/views/components/class-details.php:40
+#: classes/views/components/class-events.php:34
+#: classes/views/components/class-price.php:30
+msgid "Price Text Color"
+msgstr ""
+
+#: classes/views/components/class-details.php:92 config/meta.php:166
 msgid "Attendance"
 msgstr ""
 
-#: classes/views/components/class-details.php:72
+#: classes/views/components/class-details.php:94
 #: classes/views/elementor/class-add-to-calendar.php:23
 #: classes/views/elementor/class-add-to-calendar.php:39
 #: classes/views/elementor/class-add-to-calendar.php:50
@@ -278,62 +382,75 @@ msgstr ""
 msgid "Add to Calendar"
 msgstr ""
 
-#: classes/views/components/class-details.php:74
+#: classes/views/components/class-details.php:96
 msgid "Event Category"
 msgstr ""
 
-#: classes/views/components/class-details.php:77
+#: classes/views/components/class-details.php:99
 msgid "Event Date"
 msgstr ""
 
-#: classes/views/components/class-details.php:80
+#: classes/views/components/class-details.php:102
 #: classes/views/elementor/class-price.php:23
 msgid "Event Price"
 msgstr ""
 
-#: classes/views/components/class-details.php:83
+#: classes/views/components/class-details.php:105
 msgid "Event Registration"
 msgstr ""
 
-#: classes/views/components/class-details.php:85
+#: classes/views/components/class-details.php:107
 msgid "Event Tags"
 msgstr ""
 
-#: classes/views/components/class-details.php:90 config/meta.php:203
+#: classes/views/components/class-details.php:112 config/meta.php:203
 msgid "Event Website"
 msgstr ""
 
-#: classes/views/components/class-details.php:214
+#: classes/views/components/class-details.php:236
 msgid "Online event"
 msgstr ""
 
-#: classes/views/components/class-details.php:214 functions/utilities.php:488
+#: classes/views/components/class-details.php:236 functions/utilities.php:488
 msgid "Online and on location"
 msgstr ""
 
-#: classes/views/components/class-details.php:219
+#: classes/views/components/class-details.php:241
 msgid "Join online"
 msgstr ""
 
-#: classes/views/components/class-events.php:163
+#: classes/views/components/class-events.php:178
 msgid "No events are found"
 msgstr ""
 
-#: classes/views/components/class-map.php:88
-#: classes/views/components/class-map.php:103
+#: classes/views/components/class-locations.php:36
+#: classes/views/components/class-organizers.php:36
+msgid "List Item Background"
+msgstr ""
+
+#: classes/views/components/class-map.php:101
+#: classes/views/components/class-map.php:116
 msgid "All countries"
 msgstr ""
 
-#: classes/views/components/class-map.php:89
+#: classes/views/components/class-map.php:102
 msgid "All categories"
 msgstr ""
 
-#: classes/views/components/class-map.php:90
+#: classes/views/components/class-map.php:103
 msgid "All tags"
 msgstr ""
 
-#: classes/views/components/class-price.php:62
+#: classes/views/components/class-price.php:31
+msgid "Price Size"
+msgstr ""
+
+#: classes/views/components/class-price.php:75
 msgid "Free"
+msgstr ""
+
+#: classes/views/components/class-summary.php:29
+msgid "Description Size"
 msgstr ""
 
 #: classes/views/elementor/class-add-to-calendar.php:42
@@ -446,11 +563,6 @@ msgstr ""
 
 #: classes/views/elementor/class-calendar.php:126
 msgid "Header Styling"
-msgstr ""
-
-#: classes/views/elementor/class-calendar.php:134
-#: classes/views/elementor/class-events.php:451
-msgid "Title Color"
 msgstr ""
 
 #: classes/views/elementor/class-calendar.php:147
@@ -990,10 +1102,6 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: classes/views/elementor/class-events.php:297
-msgid "Event Background"
-msgstr ""
-
 #: classes/views/elementor/class-events.php:306
 msgid "Event Minimum Height"
 msgstr ""
@@ -1305,10 +1413,6 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
-#: classes/views/elementor/class-summary.php:55
-msgid "Button Background"
-msgstr ""
-
 #: classes/views/elementor/class-widget.php:180 config/general.php:36
 msgid "Event"
 msgstr ""
@@ -1357,10 +1461,6 @@ msgstr ""
 
 #: classes/views/elementor/class-widget.php:266
 msgid "Box Shadow"
-msgstr ""
-
-#: classes/views/elementor/class-widget.php:280
-msgid "Icon Color"
 msgstr ""
 
 #: classes/views/elementor/class-widget.php:370
@@ -1598,10 +1698,6 @@ msgstr ""
 msgid "Events Colors"
 msgstr ""
 
-#: config/customizer.php:335
-msgid "Card Background"
-msgstr ""
-
 #: config/customizer.php:336
 msgid ""
 "The background of event details, organizers and locations in the card style."
@@ -1621,10 +1717,6 @@ msgstr ""
 
 #: config/customizer.php:366
 msgid "Icons"
-msgstr ""
-
-#: config/customizer.php:372
-msgid "Registration Button Background"
 msgstr ""
 
 #: config/customizer.php:378
@@ -2285,7 +2377,7 @@ msgstr ""
 msgid "Dates Settings"
 msgstr ""
 
-#: assets/scripts/blocks/details/edit.tsx:52
+#: assets/scripts/blocks/details/edit.tsx:55
 msgid "Details Settings"
 msgstr ""
 
@@ -2352,7 +2444,7 @@ msgstr ""
 msgid "No events match the current settings."
 msgstr ""
 
-#: assets/scripts/blocks/locations/edit.tsx:30
+#: assets/scripts/blocks/locations/edit.tsx:33
 msgid "Locations Settings"
 msgstr ""
 
@@ -2388,7 +2480,7 @@ msgstr ""
 msgid "No events with a location match the current settings."
 msgstr ""
 
-#: assets/scripts/blocks/organizers/edit.tsx:28
+#: assets/scripts/blocks/organizers/edit.tsx:31
 msgid "Organizers Settings"
 msgstr ""
 
@@ -2398,4 +2490,8 @@ msgstr ""
 
 #: assets/scripts/blocks/summary/edit.tsx:30
 msgid "Summary Settings"
+msgstr ""
+
+#: assets/scripts/editor/PartStyles.tsx:71
+msgid "Part Styles"
 msgstr ""

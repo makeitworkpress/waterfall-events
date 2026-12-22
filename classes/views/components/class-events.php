@@ -21,6 +21,21 @@ class Events extends Component {
     ];
 
     /**
+     * The parts of the block that can be styled, see Component::get_parts()
+     *
+     * @return array The parts
+     */
+    public static function get_parts() {
+        return [
+            'icon-color'                => ['label' => __('Icon Color', 'wfe'), 'type' => 'color'],
+            'register-background'       => ['label' => __('Registration Button Background', 'wfe'), 'type' => 'background'],
+            'register-color'            => ['label' => __('Registration Button Text Color', 'wfe'), 'type' => 'color'],
+            'price-background'          => ['label' => __('Price Background', 'wfe'), 'type' => 'background'],
+            'price-color'               => ['label' => __('Price Text Color', 'wfe'), 'type' => 'color']
+        ];
+    }
+
+    /**
      * The attributes for blocks and widgets
      *
      * @return array

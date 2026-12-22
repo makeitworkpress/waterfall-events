@@ -20,6 +20,19 @@ class Price extends Component {
     ];
 
     /**
+     * The parts of the block that can be styled, see Component::get_parts()
+     *
+     * @return array The parts
+     */
+    public static function get_parts() {
+        return [
+            'price-background'          => ['label' => __('Price Background', 'wfe'), 'type' => 'background'],
+            'price-color'               => ['label' => __('Price Text Color', 'wfe'), 'type' => 'color'],
+            'price-size'                => ['label' => __('Price Size', 'wfe'), 'type' => 'font-size']
+        ];
+    }
+
+    /**
      * The attributes for blocks and widgets
      *
      * @return array

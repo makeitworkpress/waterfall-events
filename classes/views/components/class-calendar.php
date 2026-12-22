@@ -21,6 +21,20 @@ class Calendar extends Component {
     ];
 
     /**
+     * The parts of the block that can be styled, see Component::get_parts()
+     *
+     * @return array The parts
+     */
+    public static function get_parts() {
+        return [
+            'event-background'          => ['label' => __('Event Background', 'wfe'), 'type' => 'background'],
+            'event-border'              => ['label' => __('Event Border Color', 'wfe'), 'type' => 'color'],
+            'button-background'         => ['label' => __('Button Background', 'wfe'), 'type' => 'background'],
+            'today-background'          => ['label' => __('Today Background', 'wfe'), 'type' => 'background']
+        ];
+    }
+
+    /**
      * The attributes for blocks and widgets
      *
      * @return array

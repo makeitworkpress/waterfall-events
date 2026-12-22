@@ -1,0 +1,96 @@
+// main: waterfall-events.less
+
+/**
+ * Styles of parts of blocks, which are set in the block editor (see Component::get_parts()).
+ * A block with a style for a part has the class wfe-has-{part} and the css custom property --wfe-{part}.
+ */
+.wfe-has-card-background .wfe-card {
+    background: var(--wfe-card-background);
+}
+
+.wfe-has-card-border .wfe-card {
+    border-color: var(--wfe-card-border);
+}
+
+.wfe-has-item-background {
+    .wfe-locations-list li, .wfe-organizers-list li {
+        background: var(--wfe-item-background);
+    }
+}
+
+.wfe-has-title-color .wfe-single-info > h2 {
+    color: var(--wfe-title-color);
+}
+
+.wfe-has-title-size .wfe-single-info > h2 {
+    font-size: var(--wfe-title-size);
+}
+
+.wfe-has-detail-title-color .wfe-single-info h3 {
+    color: var(--wfe-detail-title-color);
+}
+
+.wfe-has-detail-title-size .wfe-single-info h3 {
+    font-size: var(--wfe-detail-title-size);
+}
+
+.wfe-has-icon-color {
+    .wfe-dates i, .wfe-details i, .wfe-locations i, .wfe-organizers i, .wfe-map-info-window i, .wfe-events i, .wfe-summary i {
+        color: var(--wfe-icon-color);
+    }
+}
+
+// The registration button is a button atom of WP Components, which has its own colors
+.wfe-has-register-background .wfe-registration-btn.atom-button {
+    background: var(--wfe-register-background);
+    border-color: transparent;
+}
+
+.wfe-has-register-color .wfe-registration-btn.atom-button {
+    color: var(--wfe-register-color);
+}
+
+.wfe-has-status-background .wfe-status {
+    background: var(--wfe-status-background);
+}
+
+.wfe-has-price-background .wfe-price {
+    background: var(--wfe-price-background);
+}
+
+.wfe-has-price-color .wfe-price {
+    color: var(--wfe-price-color);
+}
+
+.wfe-has-price-size .wfe-price {
+    font-size: var(--wfe-price-size);
+}
+
+.wfe-has-dates-size .wfe-dates {
+    font-size: var(--wfe-dates-size);
+}
+
+.wfe-has-summary-size .wfe-summary-description {
+    font-size: var(--wfe-summary-size);
+}
+
+// The calendar of FullCalendar
+.wfe-has-event-background .wfe-calendar {
+    .fc-event, .fc-daygrid-event-dot {
+        background: var(--wfe-event-background);
+    }
+}
+
+.wfe-has-event-border .wfe-calendar {
+    .fc-event, .fc-daygrid-event-dot {
+        border-color: var(--wfe-event-border);
+    }
+}
+
+.wfe-has-button-background .wfe-calendar .fc-button-primary {
+    background: var(--wfe-button-background);
+}
+
+.wfe-has-today-background .wfe-calendar .fc-day-today {
+    background: var(--wfe-today-background);
+}

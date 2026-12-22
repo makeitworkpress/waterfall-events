@@ -258,22 +258,43 @@ The notices are stored for the current user for 10 minutes. The classic editor s
 
 ## Gutenberg blocks
 
-All components are server-rendered blocks in the **Waterfall Events** category, registered by `Views\Blocks`. The block attributes come from `Component::get_atts()` and are sanitized on render, because contributors can edit them. Blocks support wide and full alignment and margin and padding. Event blocks show the current event unless another event is selected. Empty text attributes use the customizer setting.
+All components are server-rendered blocks in the **Waterfall Events** category, registered by `Views\Blocks`. The block attributes come from `Component::get_atts()` and are sanitized on render, because contributors can edit them. Blocks support wide and full alignment and the styles of the block editor (see [Styles of blocks](#styles-of-blocks)). Event blocks show the current event unless another event is selected. Empty text attributes use the customizer setting.
 
 | Block | Purpose | Main attributes |
 | --- | --- | --- |
 | `wfe/add-to-calendar` | Links to add an event to a calendar. | `post_id`, `label`, `google` (true), `outlook` (true), `office365` (false), `ical` (true) |
 | `wfe/calendar` | Events in a calendar. | `display` (`month`, `week`, `day`, `list`), `locale`, `source` (`local`, `network`), `categories`, `tags` |
 | `wfe/dates` | Dates and times of an event. | `post_id`, `separator`, `summarize`, `upcoming` (1 to 50, default 1), `recurrence`, `status` |
-| `wfe/details` | Event details. | `post_id`, `title`, `titles`, `style` (`card`, `plain`), `dates`, `price`, `categories`, `tags`, `website`, `register`, `register_label`, `attendance`, `calendar`, `upcoming` |
+| `wfe/details` | Event details. | `post_id`, `title`, `titles`, `display_style` (`card`, `plain`), `dates`, `price`, `categories`, `tags`, `website`, `register`, `register_label`, `attendance`, `calendar`, `upcoming` |
 | `wfe/events` | Events in a list or grid. | `inherit` (use the main query on event archives, default false), `view` (`list`, `grid`), `columns`, `gap`, `number` (1 to 100, default 10), `sort`, `period`, `filter_categories`, `filter_tags`, `pagination`, `none` (text when no events are found), `excerpt`, `location`, `date`, `price`, `categories`, `tags`, `register`, `title_tag`, `image_size`, `image_float`, `image_enlarge`, `appear`, `height` |
-| `wfe/locations` | Locations of an event with a map. | `post_id`, `title`, `style`, `map`, `zoom` (1 to 20, default 12) |
+| `wfe/locations` | Locations of an event with a map. | `post_id`, `title`, `display_style`, `map`, `zoom` (1 to 20, default 12) |
 | `wfe/map` | Events on a map. | `lat`, `lng`, `zoom`, `fit`, `cluster`, `clustersize`, `filter_country`, `filter_categories`, `filter_tags`, `country_label`, `categories_label`, `tags_label`, `categories`, `tags`, `period`, `height`, `styles` (JSON) |
-| `wfe/organizers` | Organizers of an event. | `post_id`, `title`, `style` |
+| `wfe/organizers` | Organizers of an event. | `post_id`, `title`, `display_style` |
 | `wfe/price` | Price of an event. | `post_id` |
 | `wfe/summary` | Description, registration button and dates. | `post_id`, `description`, `register`, `register_label`, `dates` |
 
 `source: network` only works when the network calendar option is enabled. The block editor shows a preview through `ServerSideRender`, including maps and calendars.
+
+### Styles of blocks
+
+Blocks have the styles of the block editor: text, background and link colors (with the palette and gradients of the theme), a background image, typography, margin, padding and borders. Set them for a single block under Styles in the block settings, or for all blocks of a type under Styles, Blocks in the site editor.
+
+Under *Part Styles*, blocks have styles for their parts, as the customizer has for the classic theme:
+
+| Block | Parts |
+| --- | --- |
+| `wfe/details` | Card background and border, title color and size, detail titles color and size, icon color, registration button background and text color, status background, price background and text color |
+| `wfe/organizers`, `wfe/locations` | Card background and border, list item background, title color and size, detail titles color and size, icon color |
+| `wfe/summary` | Description size, dates size, icon color, registration button background and text color, status background |
+| `wfe/dates` | Dates size, icon color, status background |
+| `wfe/price` | Price background, text color and size |
+| `wfe/events` | Icon color, registration button background and text color, price background and text color |
+| `wfe/map` | Icon color, registration button background and text color |
+| `wfe/calendar` | Event background and border, button background, today background |
+
+Backgrounds accept a color or gradient. A part style is stored in the `styles` attribute and set on the block as the css custom property `--wfe-{part}`, together with the class `wfe-has-{part}`, which the styles of the plugin use (`assets/less/parts.less`). Parts are defined by `Component::get_parts()`. Values are validated as css colors, gradients or font sizes.
+
+The `style` attribute of blocks holds the block supports of WordPress, so the card or plain style of the details, organizers and locations is the `display_style` attribute in blocks (`Component::BLOCK_ALIASES`). Blocks saved with a `style` such as `plain` keep working, and are converted when they are edited. Elementor widgets still use `style`.
 
 ## Block themes
 
@@ -499,6 +520,7 @@ vendor/                     Composer dependencies
 
 **0.1.10**
 
+- Blocks support colors with gradients, a background image, typography and borders, and styles for their parts, such as the card background and registration button (*Part Styles*). The style attribute of the details, organizers and locations blocks is renamed to `display_style`, as `style` holds the block supports; saved blocks keep working.
 - The event is added to the JSON-LD graph of the theme, as the main entity of the webpage. Lists of events no longer pass microdata attributes, as WP Components and the theme use JSON-LD.
 - Block templates for single events and the event archives in block themes, such as Waterfall with its block theme enabled. See [Block themes](#block-themes). The `wfe/events` block and the events component support `inherit`, which displays the events of the main query on event archives. Adds the `wfe_block_templates` filter.
 - Gutenberg blocks and Elementor widgets for all components, including the new Add to Calendar component.
